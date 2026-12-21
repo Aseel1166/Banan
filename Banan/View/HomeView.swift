@@ -1,16 +1,6 @@
-//
-//  HomeView.swift
-//  Banan
-//
-//  Created by rima on 12/07/1448 AH.
-//
-
 import SwiftUI
 import SwiftData
 
-// ملاحظة لـ شادن / الفريق بخصوص الربط مع الصفحة الرئيسية:
-// عند اختيار المستخدمة لطريقة البدء من الصفحة الرئيسية، يلزم ربط هذا المسار بشاشة الباركود أو بشاشة المحادثة لشخصين في جهاز واحد حسب النوع المختار.
-// وبخصوص زر الإعدادات: تم تحويله للانتقال إلى صفحة كاملة مستقلة لكي تستبدلوها بشاشة الإعدادات النهائية لاحقاً.
 
 struct HomeView: View {
     @Environment(\.modelContext) private var modelContext
@@ -56,6 +46,9 @@ struct HomeView: View {
             .navigationDestination(isPresented: $navigateToSettings) {
                 SettingsPlaceholderView()
             }
+            .sheet(isPresented: $viewModel.showQR) {
+                QRCodeSheet()
+            }
             .onAppear {
                 viewModel.configure(context: modelContext)
             }
@@ -88,7 +81,7 @@ struct HomeView: View {
 
     private var qrCard: some View {
         Button {
-            if let session = viewModel.startSession(method: .qrCode) {
+            if let session = viewModel.openQR() {
                 onSelectSession(session)
             }
         } label: {
@@ -181,7 +174,6 @@ struct HomeView: View {
     }
 }
 
-// صفحة مؤقتة للإعدادات (تُستبدل بصفحة الإعدادات الخاصة بالفريق لاحقاً)
 struct SettingsPlaceholderView: View {
     var body: some View {
         VStack(spacing: 12) {

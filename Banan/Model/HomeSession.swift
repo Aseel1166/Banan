@@ -1,10 +1,3 @@
-//
-//  HomeSession.swift
-//  Banan
-//
-//  Created by rima on 12/07/1448 AH.
-//
-
 import Foundation
 import SwiftData
 

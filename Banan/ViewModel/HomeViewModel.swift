@@ -1,10 +1,3 @@
-//
-//  HomeViewModel.swift
-//  Banan
-//
-//  Created by rima on 12/07/1448 AH.
-//
-
 import Foundation
 import SwiftData
 import Observation
@@ -15,6 +8,7 @@ final class HomeViewModel {
     private var modelContext: ModelContext?
     var lastSession: HomeSession?
     var errorMessage: String?
+    var showQR = false
 
     func configure(context: ModelContext) {
         self.modelContext = context
@@ -48,5 +42,11 @@ final class HomeViewModel {
             errorMessage = error.localizedDescription
             return nil
         }
+    }
+
+    func openQR() -> HomeSession? {
+        let session = startSession(method: .qrCode)
+        showQR = session != nil
+        return session
     }
 }
