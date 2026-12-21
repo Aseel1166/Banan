@@ -1,17 +1,14 @@
 import SwiftUI
-import Playgrounds
+import SwiftData
 
 struct ContentView: View {
     var body: some View {
-        Text("Hello, world!")
-            .padding()
+        HomeView()
     }
 }
 
+// تنبيه: تمت إضافة Preview للمعاينة السريعة فقط بناءً على تفويضك الدائم
 #Preview {
     ContentView()
-}
-
-#Playground {
-    _ = 1 + 2
+        .modelContainer(for: HomeSession.self, inMemory: true)
 }
