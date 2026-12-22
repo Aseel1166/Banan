@@ -11,7 +11,7 @@ enum ChatMode {
 @MainActor @Observable
 final class ChatViewModel {
     let mode: ChatMode
-    private(set) var messages: [ChatMessage]
+    private(set) var messages: [LiveChatMessage]
 
     /// Who is typing right now. Fixed in QR mode, switchable in one-phone mode.
     private(set) var activeRole: ChatRole
@@ -24,7 +24,7 @@ final class ChatViewModel {
     private(set) var signDraft: [String] = []
     var hearingDraft = ""
 
-    init(mode: ChatMode, localRole: ChatRole = .deaf, messages: [ChatMessage] = []) {
+    init(mode: ChatMode, localRole: ChatRole = .deaf, messages: [LiveChatMessage] = []) {
         self.mode = mode
         self.activeRole = localRole
         self.messages = messages
@@ -82,7 +82,7 @@ final class ChatViewModel {
     func send() {
         guard canSend else { return }
         let text = draftText.trimmingCharacters(in: .whitespacesAndNewlines)
-        messages.append(ChatMessage(text: text, sender: activeRole))
+        messages.append(LiveChatMessage(text: text, sender: activeRole))
         switch activeRole {
         case .deaf: signDraft = []
         case .hearing: hearingDraft = ""

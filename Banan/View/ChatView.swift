@@ -221,7 +221,7 @@ struct MessageBubble: View {
     /// Space always kept free on the side opposite the sender.
     static let minSideGap: CGFloat = 60
 
-    let message: ChatMessage
+    let message: LiveChatMessage
     /// Who is looking at the screen, which decides whether the message is signs or text.
     let viewerRole: ChatRole
     var showsLetterLabels = true
@@ -271,9 +271,9 @@ struct MessageBubble: View {
 // MARK: - Previews
 
 private let previewMessages = [
-    ChatMessage(text: "السلام عليكم ممكن المنيو؟", sender: .deaf),
-    ChatMessage(text: "وعليكم السلام، أكيد تفضل", sender: .hearing),
-    ChatMessage(text: "ابي قهوة اليوم", sender: .deaf)
+    LiveChatMessage(text: "السلام عليكم ممكن المنيو؟", sender: .deaf),
+    LiveChatMessage(text: "وعليكم السلام، أكيد تفضل", sender: .hearing),
+    LiveChatMessage(text: "ابي قهوة اليوم", sender: .deaf)
 ]
 
 #Preview("QR - الأصم") {

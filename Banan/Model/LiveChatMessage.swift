@@ -13,7 +13,7 @@ enum ChatRole: Hashable {
     }
 }
 
-struct ChatMessage: Identifiable, Hashable {
+struct LiveChatMessage: Identifiable, Hashable {
     let id = UUID()
     let text: String
     let sender: ChatRole
