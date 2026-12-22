@@ -54,7 +54,7 @@ struct HomeView: View {
                 }
             }
             .navigationDestination(isPresented: $navigateToSettings) {
-                SettingsPlaceholderView()
+                SettingsView()
             }
             .onAppear {
                 viewModel.configure(context: modelContext)
