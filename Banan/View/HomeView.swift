@@ -44,7 +44,7 @@ struct HomeView: View {
                 }
             }
             .navigationDestination(isPresented: $navigateToSettings) {
-                SettingsPlaceholderView()
+                SettingsView()
             }
             .sheet(isPresented: $viewModel.showQR) {
                 QRCodeSheet()
