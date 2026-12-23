@@ -123,6 +123,7 @@ final class ClipChatService {
             forHTTPHeaderField: "Authorization"
         )
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(roomID.uuidString, forHTTPHeaderField: "x-room-id")
         return request
     }
 }
