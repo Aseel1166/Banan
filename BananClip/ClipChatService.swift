@@ -30,6 +30,10 @@ final class ClipChatService {
     func start() {
         task = Task { [weak self] in
             guard let self else { return }
+            guard await joinRoom() else {
+                onEnded?()
+                return
+            }
             await poll()
         }
     }
@@ -63,13 +67,35 @@ final class ClipChatService {
                 path: "rest/v1/chat_rooms?id=eq.\(roomID.uuidString)",
                 method: "PATCH"
             )
+            request = makeRequest(
+                path: "rest/v1/rpc/end_chat_room",
+                method: "POST"
+            )
             request.httpBody = try? JSONSerialization.data(withJSONObject: [
-                "status": "ended",
-                "ended_at": ISO8601DateFormatter().string(from: .now)
+                "p_room_id": roomID.uuidString
             ])
             _ = try? await URLSession.shared.data(for: request)
             stop()
         }
+    }
+
+    private func joinRoom() async -> Bool {
+        var request = makeRequest(
+            path: "rest/v1/rpc/join_chat_room",
+            method: "POST"
+        )
+        request.httpBody = try? JSONSerialization.data(withJSONObject: [
+            "p_room_id": roomID.uuidString,
+            "p_role": "hearing"
+        ])
+
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              let httpResponse = response as? HTTPURLResponse,
+              (200..<300).contains(httpResponse.statusCode),
+              let joined = try? JSONDecoder().decode(Bool.self, from: data)
+        else { return false }
+
+        return joined
     }
 
     private func poll() async {

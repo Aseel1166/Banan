@@ -52,6 +52,9 @@ final class ChatViewModel {
             service.onPeerLeft = { [weak self] in
                 self?.peerLeft = true
             }
+            service.onRoomUnavailable = { [weak self] in
+                self?.peerLeft = true
+            }
             service.start()
         }
     }

@@ -39,6 +39,7 @@ final class SupabaseChatService {
 
     var onMessage: ((LiveChatMessage) -> Void)?
     var onPeerLeft: (() -> Void)?
+    var onRoomUnavailable: (() -> Void)?
 
     private var pollingTask: Task<Void, Never>?
     private var lastMessageDate: Date?
@@ -56,6 +57,10 @@ final class SupabaseChatService {
         pollingTask = Task { [weak self] in
             guard let self else { return }
             await self.ensureRoomExists()
+            guard await self.joinRoom() else {
+                self.onRoomUnavailable?()
+                return
+            }
             await self.poll()
         }
     }
@@ -83,10 +88,10 @@ final class SupabaseChatService {
 
     func end() {
         Task {
-            let body = ["status": "ended", "ended_at": ISO8601DateFormatter().string(from: .now)]
+            let body = ["p_room_id": roomID.uuidString]
             _ = try? await request(
-                path: "rest/v1/chat_rooms?id=eq.\(roomID.uuidString)",
-                method: "PATCH",
+                path: "rest/v1/rpc/end_chat_room",
+                method: "POST",
                 body: body
             )
             stop()
@@ -104,6 +109,19 @@ final class SupabaseChatService {
             body: body,
             headers: ["Prefer": "resolution=ignore-duplicates"]
         )
+    }
+
+    private func joinRoom() async -> Bool {
+        let body = [
+            "p_room_id": roomID.uuidString,
+            "p_role": localRole == .deaf ? "deaf" : "hearing"
+        ]
+
+        return (try? await request(
+            path: "rest/v1/rpc/join_chat_room",
+            method: "POST",
+            body: body
+        )) ?? false
     }
 
     private func poll() async {
