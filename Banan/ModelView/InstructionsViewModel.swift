@@ -17,24 +17,29 @@ final class InstructionsViewModel {
 
     private(set) var hasCompletedInstructions: Bool = false
 
-    // البنود الثلاثة بنصوص محسّنة وأيقونات موحدة باللون الأبيض داخل مربعات AZURE
-    let items: [InstructionItem] = [
-        InstructionItem(
-            systemImage: "hand.raised.fill",
-            title: "كيبورد لغة الإشارة العربية",
-            description: "اكتب بحروف لغة الإشارة العربية بسهولة مع إكمال تلقائي ذكي للكلمات."
-        ),
-        InstructionItem(
-            systemImage: "keyboard",
-            title: "كيبورد نصي للطرف السامع",
-            description: "يكتب الطرف السامع رده بلوحة المفاتيح النصية المعتادة."
-        ),
-        InstructionItem(
-            systemImage: "qrcode",
-            title: "تواصل مرن عبر رمز QR أو جوال واحد",
-            description: "امسح رمز QR للربط بين جهازين، أو تحدثا وجهاً لوجه على جوال واحد."
-        )
-    ]
+    // البنود الأربعة بنصوص محدّثة وأيقونات موحدة باللون الأبيض داخل مربعات AZURE
+        let items: [InstructionItem] = [
+            InstructionItem(
+                systemImage: "hand.raised.fill",
+                title: "كيبورد لغة الإشارة العربية",
+                description: "اكتب بحروف لغة الإشارة العربية بسهولة ووضوح."
+            ),
+            InstructionItem(
+                systemImage: "keyboard",
+                title: "كيبورد نصي للطرف السامع",
+                description: "يكتب الطرف السامع رده بلوحة المفاتيح النصية المعتادة."
+            ),
+            InstructionItem(
+                systemImage: "qrcode",
+                title: "محادثة عبر رمز QR",
+                description: "امسح الرمز أو اعرضه للربط الفوري بين جهازين."
+            ),
+            InstructionItem(
+                systemImage: "iphone.gen3",
+                title: "لشخصين في جوال واحد",
+                description: "تحدثا وجهاً لوجه مباشرة على نفس الجهاز."
+            )
+        ]
 
     func configure(context: ModelContext) {
         guard modelContext == nil else { return }
