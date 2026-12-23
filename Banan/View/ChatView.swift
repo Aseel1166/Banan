@@ -15,6 +15,7 @@ struct ChatView: View {
     @State private var isConfirmingEnd = false
     @State private var listWidth: CGFloat = 390
     @State private var showShortcuts = false
+    @State private var showPeerLeft = false
 
     private var showsLetterLabels: Bool {
         userSettings.first?.showLettersUnderSigns ?? false
@@ -64,9 +65,20 @@ struct ChatView: View {
         .environment(\.layoutDirection, .rightToLeft)
         .alert("إنهاء المحادثة", isPresented: $isConfirmingEnd) {
             Button("إلغاء", role: .cancel) {}
-            Button("تأكيد", role: .destructive, action: onEnd)
+            Button("تأكيد", role: .destructive) {
+                viewModel.end()
+                onEnd()
+            }
         } message: {
             Text("هل أنت متأكد أنك تريد إنهاء المحادثة؟")
+        }
+        .alert("انتهت المحادثة", isPresented: $showPeerLeft) {
+            Button("حسنًا", action: onEnd)
+        } message: {
+            Text("الطرف الآخر خرج من المحادثة.")
+        }
+        .onChange(of: viewModel.peerLeft) {
+            showPeerLeft = viewModel.peerLeft
         }
     }
 

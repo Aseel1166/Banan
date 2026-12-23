@@ -1,11 +1,19 @@
 import SwiftUI
 
 struct QRCodeSheet: View {
-    // البنت اللي بعدك تستخدمها عشان تفتح صفحة المحادثة
-    var onConnected: (String) -> Void = { _ in }
+    let roomID: String
+    var onStart: () -> Void = {}
 
     @Environment(\.dismiss) private var dismiss
-    @StateObject private var viewModel = QRCodeViewModel()
+    @StateObject private var viewModel: QRCodeViewModel
+
+    init(roomID: String, onStart: @escaping () -> Void = {}) {
+        self.roomID = roomID
+        self.onStart = onStart
+        _viewModel = StateObject(
+            wrappedValue: QRCodeViewModel(room: ChatRoom(id: roomID))
+        )
+    }
 
     private let blue = Color(red: 0.29, green: 0.43, blue: 0.68)
     private let background = Color(red: 0.98, green: 0.976, blue: 0.965)
@@ -33,8 +41,9 @@ struct QRCodeSheet: View {
          
             Button {
                 dismiss()
+                onStart()
             } label: {
-                Text("إغلاق")
+                Text("بدء المحادثة")
                     .font(.headline)
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
@@ -57,6 +66,6 @@ struct QRCodeSheet: View {
 #Preview {
     Color.gray
         .sheet(isPresented: .constant(true)) {
-            QRCodeSheet()
+            QRCodeSheet(roomID: UUID().uuidString)
         }
 }

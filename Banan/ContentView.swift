@@ -6,6 +6,7 @@ struct ContentView: View {
     @Query(sort: \InstructionState.id) private var states: [InstructionState]
 
     @State private var selectedSession: HomeSession?
+    @State private var localRole: ChatRole = .deaf
 
     private var hasCompletedInstructions: Bool {
         states.first?.hasCompletedInstructions ?? false
@@ -15,11 +16,16 @@ struct ContentView: View {
         Group {
             if hasCompletedInstructions {
                 HomeView { session in
+                    localRole = .deaf
                     selectedSession = session
                 }
                 .fullScreenCover(item: $selectedSession) { session in
                     ChatView(
-                        viewModel: ChatViewModel(mode: chatMode(for: session)),
+                        viewModel: ChatViewModel(
+                            mode: chatMode(for: session),
+                            localRole: localRole,
+                            roomID: session.method == .qrCode ? session.id.uuidString : nil
+                        ),
                         onEnd: {
                             selectedSession = nil
                         }
@@ -34,6 +40,35 @@ struct ContentView: View {
         .onAppear {
             ensureDefaultShortcuts()
         }
+        .onOpenURL { url in
+            openInvitation(url)
+        }
+    }
+
+    private func openInvitation(_ url: URL) {
+        guard (url.scheme == "banan" ||
+               url.host == "shdn83.github.io"),
+              url.path == "/chat" || url.host == "chat",
+              let roomID = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+                .queryItems?
+                .first(where: { $0.name == "room" })?
+                .value,
+              let id = UUID(uuidString: roomID)
+        else { return }
+
+        let descriptor = FetchDescriptor<HomeSession>(
+            predicate: #Predicate { $0.id == id }
+        )
+        let session = (try? modelContext.fetch(descriptor).first)
+            ?? HomeSession(id: id, method: .qrCode)
+
+        if session.modelContext == nil {
+            modelContext.insert(session)
+            try? modelContext.save()
+        }
+
+        localRole = .hearing
+        selectedSession = session
     }
 
     private func chatMode(for session: HomeSession) -> ChatMode {

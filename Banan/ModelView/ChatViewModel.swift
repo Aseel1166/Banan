@@ -12,6 +12,9 @@ enum ChatMode {
 final class ChatViewModel {
     let mode: ChatMode
     private(set) var messages: [LiveChatMessage]
+    private let roomID: String?
+    private var chatService: SupabaseChatService?
+    var peerLeft = false
 
     /// Who is typing right now. Fixed in QR mode, switchable in one-phone mode.
     private(set) var activeRole: ChatRole
@@ -24,10 +27,33 @@ final class ChatViewModel {
     private(set) var signDraft: [String] = []
     var hearingDraft = ""
 
-    init(mode: ChatMode, localRole: ChatRole = .deaf, messages: [LiveChatMessage] = []) {
+    init(
+        mode: ChatMode,
+        localRole: ChatRole = .deaf,
+        messages: [LiveChatMessage] = [],
+        roomID: String? = nil
+    ) {
         self.mode = mode
         self.activeRole = localRole
         self.messages = messages
+        self.roomID = roomID
+
+        if mode == .qr,
+           let roomID,
+           let roomUUID = UUID(uuidString: roomID) {
+            let service = SupabaseChatService(
+                roomID: roomUUID,
+                localRole: localRole
+            )
+            self.chatService = service
+            service.onMessage = { [weak self] message in
+                self?.receive(message)
+            }
+            service.onPeerLeft = { [weak self] in
+                self?.peerLeft = true
+            }
+            service.start()
+        }
     }
 
     /// The active person's draft as plain text.
@@ -82,7 +108,21 @@ final class ChatViewModel {
     func send(_ text: String) {
         let trimmedText = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedText.isEmpty else { return }
-        messages.append(LiveChatMessage(text: trimmedText, sender: activeRole))
+
+        let message = LiveChatMessage(text: trimmedText, sender: activeRole)
+        messages.append(message)
+
+        guard mode == .qr else { return }
+        chatService?.send(text: message.text, id: message.id)
+    }
+
+    private func receive(_ message: LiveChatMessage) {
+        guard !messages.contains(where: { $0.id == message.id }) else { return }
+        messages.append(message)
+    }
+
+    func end() {
+        chatService?.end()
     }
 
     func send() {

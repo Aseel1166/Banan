@@ -6,20 +6,82 @@
 	objectVersion = 90;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		EFE1C9DC30DBEC4D000F108B /* BananClip.app in Embed App Clips */ = {isa = PBXBuildFile; fileRef = EFE1C9D030DBEC4B000F108B /* BananClip.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		EFE1C9DA30DBEC4D000F108B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000000 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EFE1C9CF30DBEC4B000F108B;
+			remoteInfo = BananClip;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		EFE1C9E130DBEC4D000F108B /* Embed App Clips */ = {
+			isa = PBXCopyFilesBuildPhase;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/AppClips";
+			dstSubfolder = Product;
+			files = (
+				EFE1C9DC30DBEC4D000F108B /* BananClip.app in Embed App Clips */,
+			);
+			name = "Embed App Clips";
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		000000000000000000000120 /* Banan.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Banan.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		EFE1C9D030DBEC4B000F108B /* BananClip.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BananClip.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		EFE1C9E730DBEFF5000F108B /* schema.sql */ = {isa = PBXFileReference; lastKnownFileType = text; path = schema.sql; sourceTree = "<group>"; };
+		EFE1C9EC30DBF2EB000F108B /* apple-app-site-association */ = {isa = PBXFileReference; lastKnownFileType = text; path = "apple-app-site-association"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		EFE1C9CB30DBEABC000F108B /* Exceptions for "Banan" folder in "Banan" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 000000000000000100000000 /* Banan */;
+		};
+		EFE1C9E030DBEC4D000F108B /* Exceptions for "BananClip" folder in "BananClip" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = EFE1C9CF30DBEC4B000F108B /* BananClip */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		000000000000000000000010 /* Banan */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				EFE1C9CB30DBEABC000F108B /* Exceptions for "Banan" folder in "Banan" target */,
+			);
 			path = Banan;
+			sourceTree = "<group>";
+		};
+		EFE1C9D130DBEC4B000F108B /* BananClip */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				EFE1C9E030DBEC4D000F108B /* Exceptions for "BananClip" folder in "BananClip" target */,
+			);
+			path = BananClip;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		000000000000000130000000 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		EFE1C9CD30DBEC4B000F108B /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
 			);
@@ -31,7 +93,10 @@
 			isa = PBXGroup;
 			children = (
 				000000000000000000000010 /* Banan */,
+				EFE1C9D130DBEC4B000F108B /* BananClip */,
 				000000000000000000000020 /* Products */,
+				EFE1C9E630DBEFF5000F108B /* Supabase */,
+				EFE1C9EB30DBF2E3000F108B /* .well-known */,
 			);
 			sourceTree = "<group>";
 		};
@@ -39,8 +104,25 @@
 			isa = PBXGroup;
 			children = (
 				000000000000000000000120 /* Banan.app */,
+				EFE1C9D030DBEC4B000F108B /* BananClip.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		EFE1C9E630DBEFF5000F108B /* Supabase */ = {
+			isa = PBXGroup;
+			children = (
+				EFE1C9E730DBEFF5000F108B /* schema.sql */,
+			);
+			path = Supabase;
+			sourceTree = "<group>";
+		};
+		EFE1C9EB30DBF2E3000F108B /* .well-known */ = {
+			isa = PBXGroup;
+			children = (
+				EFE1C9EC30DBF2EB000F108B /* apple-app-site-association */,
+			);
+			path = ".well-known";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -53,8 +135,12 @@
 				000000000000000120000000 /* Sources */,
 				000000000000000130000000 /* Frameworks */,
 				000000000000000140000000 /* Resources */,
+				EFE1C9E130DBEC4D000F108B /* Embed App Clips */,
 			);
 			buildRules = (
+			);
+			dependencies = (
+				EFE1C9DB30DBEC4D000F108B /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				000000000000000000000010 /* Banan */,
@@ -64,6 +150,24 @@
 			productReference = 000000000000000000000120 /* Banan.app */;
 			productType = "com.apple.product-type.application";
 		};
+		EFE1C9CF30DBEC4B000F108B /* BananClip */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EFE1C9DD30DBEC4D000F108B /* Build configuration list for PBXNativeTarget "BananClip" */;
+			buildPhases = (
+				EFE1C9CC30DBEC4B000F108B /* Sources */,
+				EFE1C9CD30DBEC4B000F108B /* Frameworks */,
+				EFE1C9CE30DBEC4B000F108B /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				EFE1C9D130DBEC4B000F108B /* BananClip */,
+			);
+			name = BananClip;
+			productName = BananClip;
+			productReference = EFE1C9D030DBEC4B000F108B /* BananClip.app */;
+			productType = "com.apple.product-type.application.on-demand-install-capable";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -71,11 +175,14 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2630;
+				LastSwiftUpdateCheck = 2700;
 				LastUpgradeCheck = 2730;
 				TargetAttributes = {
 					000000000000000100000000 = {
 						CreatedOnToolsVersion = 26.3;
+					};
+					EFE1C9CF30DBEC4B000F108B = {
+						CreatedOnToolsVersion = 27.0;
 					};
 				};
 			};
@@ -94,12 +201,18 @@
 			projectRoot = "";
 			targets = (
 				000000000000000100000000 /* Banan */,
+				EFE1C9CF30DBEC4B000F108B /* BananClip */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		000000000000000140000000 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		EFE1C9CE30DBEC4B000F108B /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
 			);
@@ -112,7 +225,20 @@
 			files = (
 			);
 		};
+		EFE1C9CC30DBEC4B000F108B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		EFE1C9DB30DBEC4D000F108B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EFE1C9CF30DBEC4B000F108B /* BananClip */;
+			targetProxy = EFE1C9DA30DBEC4D000F108B /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		000000000000000011000000 /* Debug configuration for PBXProject "Untitled Project" */ = {
@@ -252,6 +378,7 @@
 		000000000000000111000000 /* Debug configuration for PBXNativeTarget "Banan" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Banan/Banan.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 27QY4DG2T6;
@@ -259,6 +386,8 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Banan/Info.plist;
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "يستخدم التطبيق الشبكة المحلية لربط الجوالين بالمحادثة القريبة.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -290,6 +419,7 @@
 		000000000000000112000000 /* Release configuration for PBXNativeTarget "Banan" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Banan/Banan.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 27QY4DG2T6;
@@ -297,6 +427,8 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Banan/Info.plist;
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "يستخدم التطبيق الشبكة المحلية لربط الجوالين بالمحادثة القريبة.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -325,6 +457,79 @@
 			};
 			name = Release;
 		};
+		EFE1C9DE30DBEC4D000F108B /* Debug configuration for PBXNativeTarget "BananClip" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = BananClip/BananClip.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 27QY4DG2T6;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BananClip/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Banan;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shadinalamri.Banan.Clip;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		EFE1C9DF30DBEC4D000F108B /* Release configuration for PBXNativeTarget "BananClip" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = BananClip/BananClip.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 27QY4DG2T6;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BananClip/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Banan;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shadinalamri.Banan.Clip;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -341,6 +546,14 @@
 			buildConfigurations = (
 				000000000000000111000000 /* Debug configuration for PBXNativeTarget "Banan" */,
 				000000000000000112000000 /* Release configuration for PBXNativeTarget "Banan" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		EFE1C9DD30DBEC4D000F108B /* Build configuration list for PBXNativeTarget "BananClip" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EFE1C9DE30DBEC4D000F108B /* Debug configuration for PBXNativeTarget "BananClip" */,
+				EFE1C9DF30DBEC4D000F108B /* Release configuration for PBXNativeTarget "BananClip" */,
 			);
 			defaultConfigurationName = Release;
 		};

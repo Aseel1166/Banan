@@ -1,0 +1,21 @@
+{
+  "appclips": {
+    "apps": [
+      "27QY4DG2T6.com.shadinalamri.Banan.Clip"
+    ]
+  },
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "27QY4DG2T6.com.shadinalamri.Banan"
+        ],
+        "components": [
+          {
+            "/": "/chat"
+          }
+        ]
+      }
+    ]
+  }
+}
