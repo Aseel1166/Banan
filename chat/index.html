@@ -92,6 +92,14 @@ function addSystemMessage(value) {
   messages.append(item);
 }
 
+async function joinRoom() {
+  const response = await api("/rest/v1/rpc/join_chat_room", {
+    method: "POST",
+    body: JSON.stringify({ p_room_id: room, p_role: "hearing" })
+  });
+  return response.ok && (await response.json()) === true;
+}
+
 async function poll() {
   if (!room || ended) return;
   try {
@@ -142,9 +150,9 @@ const dialog = document.querySelector("#confirm");
 document.querySelector("#end").addEventListener("click", () => dialog.showModal());
 document.querySelector("#cancel").addEventListener("click", () => dialog.close());
 document.querySelector("#confirmEnd").addEventListener("click", async () => {
-  await api("/rest/v1/chat_rooms?id=eq." + encodeURIComponent(room), {
-    method: "PATCH",
-    body: JSON.stringify({ status: "ended", ended_at: new Date().toISOString() })
+  await api("/rest/v1/rpc/end_chat_room", {
+    method: "POST",
+    body: JSON.stringify({ p_room_id: room })
   });
   ended = true;
   dialog.close();
@@ -158,7 +166,17 @@ if (!room) {
   text.disabled = true;
   document.querySelector("#end").disabled = true;
 } else {
-  poll();
+  joinRoom().then(joined => {
+    if (!joined) {
+      ended = true;
+      status.textContent = "الغرفة ممتلئة أو منتهية";
+      text.disabled = true;
+      document.querySelector("#end").disabled = true;
+      addSystemMessage("لا يمكن الدخول إلى هذه المحادثة.");
+      return;
+    }
+    poll();
+  });
 }
 </script>
 </body>
