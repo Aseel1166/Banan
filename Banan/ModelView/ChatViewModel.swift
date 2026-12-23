@@ -79,10 +79,16 @@ final class ChatViewModel {
 
     // MARK: Sending
 
+    func send(_ text: String) {
+        let trimmedText = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedText.isEmpty else { return }
+        messages.append(LiveChatMessage(text: trimmedText, sender: activeRole))
+    }
+
     func send() {
         guard canSend else { return }
         let text = draftText.trimmingCharacters(in: .whitespacesAndNewlines)
-        messages.append(LiveChatMessage(text: text, sender: activeRole))
+        send(text)
         switch activeRole {
         case .deaf: signDraft = []
         case .hearing: hearingDraft = ""

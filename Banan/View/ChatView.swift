@@ -1,7 +1,11 @@
 import SwiftUI
+import SwiftData
 
 /// Chat screen used for both QR chat and one-phone chat.
 struct ChatView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Query(sort: \StoredShortcut.createdAt) private var shortcuts: [StoredShortcut]
+    @Query private var userSettings: [UserSettings]
     @Bindable var viewModel: ChatViewModel
     var onEnd: () -> Void = {}
     /// Called when the shortcuts button is tapped. The shortcuts screen is built elsewhere.
@@ -10,6 +14,15 @@ struct ChatView: View {
     @FocusState private var isFieldFocused: Bool
     @State private var isConfirmingEnd = false
     @State private var listWidth: CGFloat = 390
+    @State private var showShortcuts = false
+
+    private var showsLetterLabels: Bool {
+        userSettings.first?.showLettersUnderSigns ?? false
+    }
+
+    private var highContrastKeyboard: Bool {
+        userSettings.first?.highContrastKeyboard ?? false
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -31,9 +44,15 @@ struct ChatView: View {
             inputBar
                 .layoutPriority(1)
 
-            if viewModel.activeRole == .deaf {
+            if viewModel.activeRole == .deaf && showShortcuts {
+                ChatShortcutPanel(shortcuts: shortcuts) { shortcut in
+                    viewModel.send(shortcut.text)
+                }
+                .layoutPriority(1)
+            } else if viewModel.activeRole == .deaf {
                 SignKeyboardView(
-                    showsLetterLabels: viewModel.showsLetterLabels,
+                    showsLetterLabels: showsLetterLabels,
+                    highContrast: highContrastKeyboard,
                     onLetter: viewModel.append,
                     onSpace: viewModel.appendSpace,
                     onDelete: viewModel.deleteLast
@@ -61,7 +80,7 @@ struct ChatView: View {
                         MessageBubble(
                             message: message,
                             viewerRole: viewModel.activeRole,
-                            showsLetterLabels: viewModel.showsLetterLabels,
+                            showsLetterLabels: showsLetterLabels,
                             maxBubbleWidth: listWidth - 32 - MessageBubble.minSideGap
                         )
                     }
@@ -101,7 +120,7 @@ struct ChatView: View {
         switch viewModel.activeRole {
         case .deaf:
             // The sign keyboard types into the draft, so the field only displays it.
-            SignDraftView(tokens: viewModel.signDraft, showsLetterLabels: viewModel.showsLetterLabels)
+            SignDraftView(tokens: viewModel.signDraft, showsLetterLabels: showsLetterLabels)
         case .hearing:
             // The vertical axis lets the field grow like the deaf person's field,
             // and keeps the text aligned to the right in Arabic.
@@ -133,7 +152,9 @@ struct ChatView: View {
 
     private var shortcutsButton: some View {
         Button {
-            onShortcutsTap()
+            withAnimation(.snappy) {
+                showShortcuts.toggle()
+            }
         } label: {
             Image(systemName: "chevron.up")
                 .font(.body.weight(.bold))
@@ -142,6 +163,40 @@ struct ChatView: View {
                 .background(BananTheme.primary, in: Circle())
         }
         .accessibilityLabel("الاختصارات")
+        .accessibilityValue(showShortcuts ? "مفتوحة" : "مغلقة")
+    }
+}
+
+
+private struct ChatShortcutPanel: View {
+    let shortcuts: [StoredShortcut]
+    let onSend: (StoredShortcut) -> Void
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
+                ForEach(shortcuts.filter(\.isEnabled)) { shortcut in
+                    Button {
+                        onSend(shortcut)
+                    } label: {
+                        VStack(spacing: 4) {
+                            Text(shortcut.emoji)
+                                .font(.system(size: 34))
+                            Text(shortcut.text)
+                                .font(.caption)
+                                .lineLimit(1)
+                        }
+                        .frame(width: 110, height: 72)
+                        .background(.white, in: RoundedRectangle(cornerRadius: 16))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(shortcut.text)
+                }
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 8)
+        }
+        .background(BananTheme.deafBubble)
     }
 }
 

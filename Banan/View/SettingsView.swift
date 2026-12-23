@@ -1,12 +1,16 @@
 import SwiftUI
+import SwiftData
 
 private let brandColor = Color(red: 0.31, green: 0.38, blue: 0.62)
 
 // MARK: - صفحة الإعدادات الرئيسية
 struct SettingsView: View {
-    @StateObject private var vm = SettingsViewModel()
+    @Environment(\.modelContext) private var modelContext
+    @State private var vm = SettingsViewModel()
 
     var body: some View {
+        @Bindable var vm = vm
+
         List {
             Section {
                 Button {
@@ -59,7 +63,9 @@ struct SettingsView: View {
             }
 
             Section {
-                Button("تسجيل خروج", role: .destructive) { vm.logout() }
+                Button("تسجيل خروج", role: .destructive) {
+                    vm.logout()
+                }
             }
         }
         .navigationTitle("الإعدادات")
@@ -69,13 +75,16 @@ struct SettingsView: View {
             Button("حفظ") { vm.saveName() }
             Button("إلغاء", role: .cancel) { }
         }
+        .onAppear {
+            vm.configure(context: modelContext)
+        }
         .environment(\.layoutDirection, .rightToLeft)
     }
 }
 
 // MARK: - صفحة اختصاراتي
 struct ShortcutsPage: View {
-    @ObservedObject var vm: SettingsViewModel
+    @Bindable var vm: SettingsViewModel
     @State private var showAdd = false
 
     var body: some View {
@@ -88,7 +97,8 @@ struct ShortcutsPage: View {
             List {
                 ForEach(vm.shortcuts) { shortcut in
                     HStack {
-                        Text(shortcut.emoji).font(.title2)
+                        Text(shortcut.emoji)
+                            .font(.title2)
                         Text(shortcut.text)
                         Spacer()
                         Toggle("", isOn: Binding(
@@ -117,14 +127,14 @@ struct ShortcutsPage: View {
         .navigationTitle("اختصاراتي")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showAdd) {
-            AddShortcutView(vm: vm)
+            SettingsAddShortcutView(vm: vm)
         }
     }
 }
 
 // MARK: - صفحة تفضيلاتي
 struct PreferencesPage: View {
-    @ObservedObject var vm: SettingsViewModel
+    @Bindable var vm: SettingsViewModel
 
     var body: some View {
         List {
@@ -135,11 +145,5 @@ struct PreferencesPage: View {
         }
         .navigationTitle("تفضيلاتي")
         .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-#Preview {
-    NavigationStack {
-        SettingsView()
     }
 }

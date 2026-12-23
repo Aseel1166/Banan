@@ -1,50 +1,65 @@
 import SwiftUI
-import Combine
+import SwiftData
+import Observation
 
-final class SettingsViewModel: ObservableObject {
-    private let model: SettingsModel
-    private var cancellables = Set<AnyCancellable>()
+@MainActor
+@Observable
+final class SettingsViewModel {
+    private var modelContext: ModelContext?
+    private var settings: UserSettings?
+    private(set) var shortcuts: [StoredShortcut] = []
 
-    // الاسم
-    @Published var userName: String
-    @Published var editedName = ""
-    @Published var showEditName = false
+    var editedName = ""
+    var showEditName = false
+    var newEmoji = ""
+    var newText = ""
 
+    func configure(context: ModelContext) {
+        modelContext = context
+
+        if let existing = try? context.fetch(FetchDescriptor<UserSettings>()).first {
+            settings = existing
+        } else {
+            let created = UserSettings()
+            context.insert(created)
+            settings = created
+        }
+
+        loadShortcuts()
+        save()
+    }
+
+    private func loadShortcuts() {
+        guard let modelContext else { return }
+
+        let descriptor = FetchDescriptor<StoredShortcut>(
+            sortBy: [SortDescriptor(\.createdAt)]
+        )
+        shortcuts = (try? modelContext.fetch(descriptor)) ?? []
+
+        if shortcuts.isEmpty {
+            for value in ShortcutDefaults.values {
+                modelContext.insert(
+                    StoredShortcut(
+                        emoji: value.emoji,
+                        text: value.text,
+                        isEnabled: value.isEnabled
+                    )
+                )
+            }
+            save()
+            shortcuts = (try? modelContext.fetch(descriptor)) ?? []
+        }
+    }
+
+    private func save() {
+        try? modelContext?.save()
+    }
+
+    var userName: String { settings?.userName ?? "" }
     var displayName: String { userName.isEmpty ? "أضيفي اسمك" : userName }
     var initial: String { userName.isEmpty ? "" : String(userName.prefix(1)) }
 
-    // الاختصارات
-    @Published var shortcuts: [Shortcut] = []
-    @Published var newEmoji = ""
-    @Published var newText = ""
-
-    // التفضيلات
-    @Published var highContrastKeyboard: Bool
-    @Published var showLettersUnderSigns: Bool
-
-    init(model: SettingsModel = .shared) {
-        self.model = model
-        self.userName = model.userName
-        self.shortcuts = model.shortcuts
-        self.highContrastKeyboard = model.highContrastKeyboard
-        self.showLettersUnderSigns = model.showLettersUnderSigns
-
-        // أي تغيير في الـ View ينحفظ في الـ Model
-        $userName
-            .sink { model.userName = $0 }
-            .store(in: &cancellables)
-        $highContrastKeyboard
-            .sink { model.highContrastKeyboard = $0 }
-            .store(in: &cancellables)
-        $showLettersUnderSigns
-            .sink { model.showLettersUnderSigns = $0 }
-            .store(in: &cancellables)
-        model.$shortcuts
-            .sink { [weak self] in self?.shortcuts = $0 }
-            .store(in: &cancellables)
-    }
-
-    // MARK: - الاسم
     func startEditingName() {
         editedName = userName
         showEditName = true
@@ -53,35 +68,90 @@ final class SettingsViewModel: ObservableObject {
     func saveName() {
         let trimmed = editedName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        userName = trimmed
+
+        settings?.userName = trimmed
+        save()
     }
 
-    // MARK: - الاختصارات
+    var highContrastKeyboard: Bool {
+        get { settings?.highContrastKeyboard ?? false }
+        set {
+            settings?.highContrastKeyboard = newValue
+            save()
+        }
+    }
+
+    var showLettersUnderSigns: Bool {
+        get { settings?.showLettersUnderSigns ?? false }
+        set {
+            settings?.showLettersUnderSigns = newValue
+            save()
+        }
+    }
+
     var canSave: Bool {
-        !newEmoji.isEmpty &&
+        !newEmoji.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
         !newText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     func saveNewShortcut() {
-        guard canSave else { return }
-        model.shortcuts.append(
-            Shortcut(emoji: newEmoji,
-                     text: newText.trimmingCharacters(in: .whitespacesAndNewlines))
-        )
-        newText = ""
+        guard canSave, let modelContext else { return }
+
+        let emoji = newEmoji.trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = newText.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        if let existing = shortcuts.first(where: { $0.emoji == emoji }) {
+            existing.text = text
+            existing.isEnabled = true
+        } else {
+            modelContext.insert(StoredShortcut(emoji: emoji, text: text))
+        }
+
+        save()
         newEmoji = ""
+        newText = ""
+        loadShortcuts()
     }
 
     func deleteShortcuts(at offsets: IndexSet) {
-        model.shortcuts.remove(atOffsets: offsets)
+        guard let modelContext else { return }
+
+        for index in offsets {
+            modelContext.delete(shortcuts[index])
+        }
+
+        save()
+        loadShortcuts()
     }
 
-    func setEnabled(_ enabled: Bool, for shortcut: Shortcut) {
-        guard let i = model.shortcuts.firstIndex(where: { $0.id == shortcut.id }) else { return }
-        model.shortcuts[i].isEnabled = enabled
+    func setEnabled(_ enabled: Bool, for shortcut: StoredShortcut) {
+        shortcut.isEnabled = enabled
+        save()
     }
 
     func logout() {
-        // اكتبي هنا كود تسجيل الخروج
+        guard let modelContext else { return }
+
+        if let instructionState = try? modelContext.fetch(FetchDescriptor<InstructionState>()).first {
+            instructionState.hasCompletedInstructions = false
+            instructionState.completedAt = nil
+        }
+
+        let settingsRecords = (try? modelContext.fetch(FetchDescriptor<UserSettings>())) ?? []
+        settingsRecords.forEach(modelContext.delete)
+
+        let shortcutRecords = (try? modelContext.fetch(FetchDescriptor<StoredShortcut>())) ?? []
+        shortcutRecords.forEach(modelContext.delete)
+
+        let sessions = (try? modelContext.fetch(FetchDescriptor<HomeSession>())) ?? []
+        sessions.forEach(modelContext.delete)
+
+        try? modelContext.save()
+
+        settings = nil
+        shortcuts = []
+        editedName = ""
+        newEmoji = ""
+        newText = ""
     }
 }
