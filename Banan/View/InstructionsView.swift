@@ -51,11 +51,11 @@ struct InstructionsView: View {
 
     private var headerSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("كيف يعمل تطبيق إشارة")
-                .font(.system(.largeTitle, design: .rounded).weight(.bold))
-                .foregroundStyle(.primary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityAddTraits(.isHeader)
+            Text("كيف يعمل تطبيق بنان")
+                        .font(.system(.largeTitle, design: .rounded).weight(.bold))
+                        .foregroundStyle(.primary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityAddTraits(.isHeader)
 
             Text("تواصل يومي سريع ومستقل دون الحاجة لمترجم")
                 .font(.subheadline)
