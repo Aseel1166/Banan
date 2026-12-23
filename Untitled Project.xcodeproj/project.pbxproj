@@ -37,6 +37,7 @@
 		EFE1C9D030DBEC4B000F108B /* BananClip.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BananClip.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		EFE1C9E730DBEFF5000F108B /* schema.sql */ = {isa = PBXFileReference; lastKnownFileType = text; path = schema.sql; sourceTree = "<group>"; };
 		EFE1C9EC30DBF2EB000F108B /* apple-app-site-association */ = {isa = PBXFileReference; lastKnownFileType = text; path = "apple-app-site-association"; sourceTree = "<group>"; };
+		EFE1C9EE30DBFBA3000F108B /* index.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = index.html; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -97,6 +98,7 @@
 				000000000000000000000020 /* Products */,
 				EFE1C9E630DBEFF5000F108B /* Supabase */,
 				EFE1C9EB30DBF2E3000F108B /* .well-known */,
+				EFE1C9ED30DBFBA2000F108B /* chat */,
 			);
 			sourceTree = "<group>";
 		};
@@ -123,6 +125,14 @@
 				EFE1C9EC30DBF2EB000F108B /* apple-app-site-association */,
 			);
 			path = ".well-known";
+			sourceTree = "<group>";
+		};
+		EFE1C9ED30DBFBA2000F108B /* chat */ = {
+			isa = PBXGroup;
+			children = (
+				EFE1C9EE30DBFBA3000F108B /* index.html */,
+			);
+			path = chat;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */

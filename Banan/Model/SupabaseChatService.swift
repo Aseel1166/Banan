@@ -177,6 +177,7 @@ final class SupabaseChatService {
         request.setValue(SupabaseConfig.anonKey, forHTTPHeaderField: "apikey")
         request.setValue("Bearer \(SupabaseConfig.anonKey)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(roomID.uuidString, forHTTPHeaderField: "x-room-id")
 
         for (key, value) in headers {
             request.setValue(value, forHTTPHeaderField: key)

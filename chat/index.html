@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>محادثة Banan</title>
+  <style>
+    :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "SF Arabic", sans-serif; }
+    body { margin: 0; background: #f7f5ef; color: #202936; }
+    main { max-width: 680px; min-height: 100vh; margin: auto; display: flex; flex-direction: column; }
+    header { padding: 18px 20px; background: #496dad; color: white; display: flex; align-items: center; justify-content: space-between; }
+    header h1 { margin: 0; font-size: 20px; }
+    #status { font-size: 13px; opacity: .9; }
+    #messages { flex: 1; padding: 18px; overflow-y: auto; }
+    .message { max-width: 78%; margin: 8px 0; padding: 11px 14px; border-radius: 16px; line-height: 1.5; white-space: pre-wrap; }
+    .deaf { background: #dce7f7; margin-left: auto; }
+    .hearing { background: #496dad; color: white; margin-right: auto; }
+    .system { text-align: center; color: #a33d3d; margin: 18px; }
+    form { display: flex; gap: 8px; padding: 12px; background: white; border-top: 1px solid #ddd; }
+    input { flex: 1; min-width: 0; border: 1px solid #ccd3df; border-radius: 22px; padding: 12px 15px; font-size: 16px; }
+    button { border: 0; border-radius: 22px; padding: 0 18px; background: #496dad; color: white; font-weight: 700; }
+    #end { background: #a94b4b; padding: 8px 13px; }
+    dialog { border: 0; border-radius: 18px; padding: 22px; max-width: 320px; }
+    dialog::backdrop { background: #0008; }
+    .dialog-actions { display: flex; gap: 8px; margin-top: 18px; }
+    .dialog-actions button { padding: 10px 16px; }
+    .cancel { background: #e3e6eb; color: #202936; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>محادثة Banan</h1>
+      <span id="status">جارٍ الاتصال…</span>
+    </div>
+    <button id="end" type="button">إنهاء</button>
+  </header>
+  <section id="messages" aria-live="polite"></section>
+  <form id="composer">
+    <input id="text" autocomplete="off" placeholder="اكتب رسالتك" aria-label="نص الرسالة">
+    <button type="submit">إرسال</button>
+  </form>
+</main>
+
+<dialog id="confirm">
+  <h2>إنهاء المحادثة؟</h2>
+  <p>هل أنت متأكد أنك تريد إنهاء المحادثة؟</p>
+  <div class="dialog-actions">
+    <button id="cancel" class="cancel" type="button">إلغاء</button>
+    <button id="confirmEnd" type="button">تأكيد</button>
+  </div>
+</dialog>
+
+<script>
+const SUPABASE_URL = "https://keavgwwuxnsvqgkanmcd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_0Pnw9GkXMoWzuOvpMx9Rwg_7MF2wKsf";
+const room = new URLSearchParams(location.search).get("room");
+const headers = {
+  apikey: SUPABASE_KEY,
+  Authorization: "Bearer " + SUPABASE_KEY,
+  "Content-Type": "application/json",
+  "x-room-id": room || ""
+};
+let lastCreatedAt = null;
+let ended = false;
+
+const messages = document.querySelector("#messages");
+const status = document.querySelector("#status");
+const text = document.querySelector("#text");
+
+function api(path, options = {}) {
+  return fetch(SUPABASE_URL + path, {
+    ...options,
+    headers: { ...headers, ...(options.headers || {}) }
+  });
+}
+
+function addMessage(message, className = message.sender) {
+  const item = document.createElement("div");
+  item.className = "message " + className;
+  item.dataset.id = message.id || "";
+  item.textContent = message.text;
+  messages.append(item);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function addSystemMessage(value) {
+  const item = document.createElement("div");
+  item.className = "system";
+  item.textContent = value;
+  messages.append(item);
+}
+
+async function poll() {
+  if (!room || ended) return;
+  try {
+    const roomResponse = await api("/rest/v1/chat_rooms?id=eq." + encodeURIComponent(room) + "&select=status");
+    const rooms = await roomResponse.json();
+    if (rooms[0]?.status === "ended") {
+      ended = true;
+      addSystemMessage("الطرف الآخر خرج من المحادثة.");
+      status.textContent = "انتهت المحادثة";
+      text.disabled = true;
+      return;
+    }
+
+    let path = "/rest/v1/chat_messages?room_id=eq." +
+      encodeURIComponent(room) + "&order=created_at.asc&sender=eq.deaf";
+    if (lastCreatedAt) path += "&created_at=gt." + encodeURIComponent(lastCreatedAt);
+
+    const response = await api(path);
+    const incoming = await response.json();
+    for (const message of incoming) {
+      if (!document.querySelector('[data-id="' + message.id + '"]')) addMessage(message);
+      lastCreatedAt = message.created_at;
+    }
+    status.textContent = "متصل";
+  } catch {
+    status.textContent = "جارٍ إعادة الاتصال…";
+  }
+  setTimeout(poll, 1000);
+}
+
+document.querySelector("#composer").addEventListener("submit", async event => {
+  event.preventDefault();
+  const value = text.value.trim();
+  if (!value || ended) return;
+  const message = { room_id: room, text: value, sender: "hearing" };
+  const response = await api("/rest/v1/chat_messages", {
+    method: "POST",
+    headers: { Prefer: "return=minimal" },
+    body: JSON.stringify(message)
+  });
+  if (response.ok) {
+    addMessage({ ...message, id: crypto.randomUUID() }, "hearing");
+    text.value = "";
+  }
+});
+
+const dialog = document.querySelector("#confirm");
+document.querySelector("#end").addEventListener("click", () => dialog.showModal());
+document.querySelector("#cancel").addEventListener("click", () => dialog.close());
+document.querySelector("#confirmEnd").addEventListener("click", async () => {
+  await api("/rest/v1/chat_rooms?id=eq." + encodeURIComponent(room), {
+    method: "PATCH",
+    body: JSON.stringify({ status: "ended", ended_at: new Date().toISOString() })
+  });
+  ended = true;
+  dialog.close();
+  addSystemMessage("تم إنهاء المحادثة.");
+  status.textContent = "انتهت المحادثة";
+  text.disabled = true;
+});
+
+if (!room) {
+  status.textContent = "رابط المحادثة غير صحيح";
+  text.disabled = true;
+  document.querySelector("#end").disabled = true;
+} else {
+  poll();
+}
+</script>
+</body>
+</html>
