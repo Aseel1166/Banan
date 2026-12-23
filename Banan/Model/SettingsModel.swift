@@ -1,53 +1,45 @@
 import Foundation
-import Combine
+import SwiftData
 
-// شكل الاختصار الواحد
-struct Shortcut: Identifiable, Codable, Equatable {
-    var id = UUID()
-    var emoji: String
-    var text: String
-    var isEnabled: Bool = true
+enum ShortcutDefaults {
+    static let values: [(emoji: String, text: String, isEnabled: Bool)] = [
+        ("👋", "السلام عليكم ممكن المنيو؟", true),
+        ("☕", "ابي قهوة اليوم", true),
+        ("🙏", "شكراً لك!", true),
+        ("❓", "ممكن تعيد كلامك؟", true),
+        ("🚻", "وين دورة المياه؟", false)
+    ]
 }
 
-// البيانات المحفوظة (الاسم + الاختصارات + التفضيلات)
-final class SettingsModel: ObservableObject {
-    static let shared = SettingsModel()
+@Model
+final class StoredShortcut {
+    @Attribute(.unique) var id: UUID
+    var emoji: String
+    var text: String
+    var isEnabled: Bool
+    var createdAt: Date
 
-    @Published var userName: String {
-        didSet { UserDefaults.standard.set(userName, forKey: "user_name") }
+    init(id: UUID = UUID(), emoji: String, text: String,
+         isEnabled: Bool = true, createdAt: Date = .now) {
+        self.id = id
+        self.emoji = emoji
+        self.text = text
+        self.isEnabled = isEnabled
+        self.createdAt = createdAt
     }
-    @Published var shortcuts: [Shortcut] = [] {
-        didSet { saveShortcuts() }
-    }
-    @Published var highContrastKeyboard: Bool {
-        didSet { UserDefaults.standard.set(highContrastKeyboard, forKey: "pref_high_contrast") }
-    }
-    @Published var showLettersUnderSigns: Bool {
-        didSet { UserDefaults.standard.set(showLettersUnderSigns, forKey: "pref_show_letters") }
-    }
+}
 
-    /// الاختصارات المفعّلة فقط، هذي اللي تقرأها زميلتك في المحادثة
-    var enabledShortcuts: [Shortcut] {
-        shortcuts.filter { $0.isEnabled }
-    }
+@Model
+final class UserSettings {
+    var userName: String
+    var highContrastKeyboard: Bool
+    var showLettersUnderSigns: Bool
 
-    private let shortcutsKey = "user_shortcuts"
-
-    private init() {
-        let defaults = UserDefaults.standard
-        self.userName = defaults.string(forKey: "user_name") ?? ""
-        self.highContrastKeyboard = defaults.bool(forKey: "pref_high_contrast")
-        self.showLettersUnderSigns = defaults.bool(forKey: "pref_show_letters")
-
-        if let data = defaults.data(forKey: "user_shortcuts"),
-           let items = try? JSONDecoder().decode([Shortcut].self, from: data) {
-            self.shortcuts = items
-        }
-    }
-
-    private func saveShortcuts() {
-        if let data = try? JSONEncoder().encode(shortcuts) {
-            UserDefaults.standard.set(data, forKey: shortcutsKey)
-        }
+    init(userName: String = "",
+         highContrastKeyboard: Bool = false,
+         showLettersUnderSigns: Bool = false) {
+        self.userName = userName
+        self.highContrastKeyboard = highContrastKeyboard
+        self.showLettersUnderSigns = showLettersUnderSigns
     }
 }

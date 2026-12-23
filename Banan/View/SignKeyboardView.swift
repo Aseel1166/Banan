@@ -4,6 +4,7 @@ import SwiftUI
 /// The bottom-left key switches between the letters and the numbers.
 struct SignKeyboardView: View {
     var showsLetterLabels = true
+    var highContrast = false
     let onLetter: (String) -> Void
     let onSpace: () -> Void
     let onDelete: () -> Void
@@ -93,7 +94,7 @@ struct SignKeyboardView: View {
                 if showsLetterLabels {
                     Text(token)
                         .font(.footnote.weight(.bold))
-                        .foregroundStyle(BananTheme.ink)
+                        .foregroundStyle(highContrast ? Color.white : BananTheme.ink)
                 }
                 Image(token)
                     .resizable()
@@ -106,7 +107,7 @@ struct SignKeyboardView: View {
             }
             .padding(.top, 4)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(.white, in: RoundedRectangle(cornerRadius: 8))
+            .background(highContrast ? Color.black : Color.white, in: RoundedRectangle(cornerRadius: 8))
         }
         .buttonStyle(KeyPressStyle())
         .accessibilityLabel(SignAlphabet.isLetter(token) ? "حرف \(token)" : "رقم \(token)")
@@ -120,9 +121,9 @@ struct SignKeyboardView: View {
                 Image(systemName: "space")
                     .font(.title3)
             }
-            .foregroundStyle(BananTheme.ink.opacity(0.7))
+            .foregroundStyle(highContrast ? Color.white : BananTheme.ink.opacity(0.7))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(.white, in: RoundedRectangle(cornerRadius: 8))
+            .background(highContrast ? Color.black : Color.white, in: RoundedRectangle(cornerRadius: 8))
         }
         .buttonStyle(KeyPressStyle())
         .accessibilityLabel("مسافة")
@@ -136,9 +137,9 @@ struct SignKeyboardView: View {
         Button(action: action) {
             content()
                 .font(.title3)
-                .foregroundStyle(BananTheme.ink)
+                .foregroundStyle(highContrast ? Color.white : BananTheme.ink)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color.black.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+                .background(highContrast ? Color.black : Color.black.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
         }
         .buttonStyle(KeyPressStyle())
         .accessibilityLabel(accessibilityLabel)

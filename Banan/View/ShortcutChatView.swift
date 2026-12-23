@@ -5,6 +5,8 @@
 //  Created by Dhay Bandar  on 21/12/2026.
 //
 import SwiftUI
+import SwiftData
+import SwiftData
 
 // صفحة: المحادثة (دور الأصم) + لوحة الاختصارات
 // البيانات والمنطق في ShortcutChatViewModel (فولدر ModelView).
@@ -24,6 +26,7 @@ struct ShortcutChatView: View {
         static let panel = hex(0xEDEEF1)
     }
 
+    @Environment(\.modelContext) private var modelContext
     @StateObject private var vm = ShortcutChatViewModel()
     @State private var role: Role = .deaf
     @State private var draft = ""
@@ -53,6 +56,12 @@ struct ShortcutChatView: View {
             }
         }
         .background(Palette.background)
+        .onAppear {
+            vm.configure(context: modelContext)
+        }
+        .onAppear {
+            vm.configure(context: modelContext)
+        }
         .tint(Palette.blue)
         .sheet(isPresented: $showAddShortcut) {
             AddShortcutView(savedShortcuts: vm.shortcuts) { emoji, text in
@@ -151,8 +160,8 @@ struct ShortcutChatView: View {
 
     // MARK: Subviews
     fileprivate struct ShortcutsPanel: View {
-        let shortcuts: [Shortcut]
-        let onSend: (Shortcut) -> Void
+        let shortcuts: [StoredShortcut]
+        let onSend: (StoredShortcut) -> Void
         let onAdd: () -> Void
         private let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 2)
 
@@ -204,6 +213,8 @@ struct ShortcutChatView: View {
 
 #Preview {
     ShortcutChatView()
+        .modelContainer(for: [StoredShortcut.self, UserSettings.self], inMemory: true)
+        .modelContainer(for: [StoredShortcut.self, UserSettings.self], inMemory: true)
         .environment(\.layoutDirection, .rightToLeft)
         .environment(\.locale, Locale(identifier: "ar"))
 }

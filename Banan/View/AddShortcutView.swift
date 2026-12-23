@@ -1,8 +1,8 @@
 import SwiftUI
 import UIKit
 
-struct AddShortcutView: View {
-    @ObservedObject var vm: SettingsViewModel
+struct SettingsAddShortcutView: View {
+    @Bindable var vm: SettingsViewModel
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {

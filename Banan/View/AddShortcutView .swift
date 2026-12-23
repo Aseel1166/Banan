@@ -7,15 +7,16 @@
 
 
 import SwiftUI
+import SwiftData
 
 // صفحة: اختصار جديد
 // ما تعتمد على أي موديل: عند الحفظ ينادي onSave(الإيموجي، النص).
 struct AddShortcutView: View {
-    let savedShortcuts: [Shortcut]
+    let savedShortcuts: [StoredShortcut]
     let onSave: (_ emoji: String, _ text: String) -> Void
 
     init(
-        savedShortcuts: [Shortcut] = [
+        savedShortcuts: [StoredShortcut] = [
             .init(emoji: "👋", text: "السلام عليكم ممكن المنيو؟"),
             .init(emoji: "☕", text: "ابي قهوة اليوم"),
             .init(emoji: "🙏", text: "شكراً لك!"),
