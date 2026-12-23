@@ -14,7 +14,13 @@ enum ChatRole: Hashable {
 }
 
 struct LiveChatMessage: Identifiable, Hashable {
-    let id = UUID()
+    let id: UUID
     let text: String
     let sender: ChatRole
+
+    init(id: UUID = UUID(), text: String, sender: ChatRole) {
+        self.id = id
+        self.text = text
+        self.sender = sender
+    }
 }

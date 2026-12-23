@@ -47,7 +47,14 @@ struct HomeView: View {
                 SettingsView()
             }
             .sheet(isPresented: $viewModel.showQR) {
-                QRCodeSheet()
+                QRCodeSheet(
+                    roomID: viewModel.lastSession?.id.uuidString ?? UUID().uuidString,
+                    onStart: {
+                        if let session = viewModel.lastSession {
+                            onSelectSession(session)
+                        }
+                    }
+                )
             }
             .onAppear {
                 viewModel.configure(context: modelContext)
@@ -81,9 +88,7 @@ struct HomeView: View {
 
     private var qrCard: some View {
         Button {
-            if let session = viewModel.openQR() {
-                onSelectSession(session)
-            }
+            _ = viewModel.openQR()
         } label: {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .top, spacing: 12) {

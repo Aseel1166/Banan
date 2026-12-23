@@ -7,8 +7,8 @@ struct ChatRoom: Identifiable {
         self.id = id
     }
 
-    // غيّري الدومين لرابط الـ App Clip حقكم
+    /// HTTPS invocation URL for the App Clip experience.
     var clipURL: String {
-        "https://example.com/chat?room=\(id)"
+        "https://shdn83.github.io/chat?room=\(id)"
     }
 }
