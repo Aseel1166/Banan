@@ -98,6 +98,15 @@ final class SupabaseChatService {
         }
     }
 
+    /// Stable per-room id for this device, so rejoining the room is accepted.
+    private var clientID: String {
+        let key = "banan.client.\(roomID.uuidString)"
+        if let saved = UserDefaults.standard.string(forKey: key) { return saved }
+        let created = UUID().uuidString
+        UserDefaults.standard.set(created, forKey: key)
+        return created
+    }
+
     private func ensureRoomExists() async {
         let body = [
             "id": roomID.uuidString,
@@ -114,7 +123,8 @@ final class SupabaseChatService {
     private func joinRoom() async -> Bool {
         let body = [
             "p_room_id": roomID.uuidString,
-            "p_role": localRole == .deaf ? "deaf" : "hearing"
+            "p_role": localRole == .deaf ? "deaf" : "hearing",
+            "p_client_id": clientID
         ]
 
         return (try? await request(
@@ -189,7 +199,10 @@ final class SupabaseChatService {
         body: Encodable? = nil,
         headers: [String: String] = [:]
     ) async throws -> Data {
-        let url = SupabaseConfig.url.appending(path: path)
+        // appending(path:) would percent-encode the "?" of the query string.
+        guard let url = URL(string: path, relativeTo: SupabaseConfig.url)?.absoluteURL else {
+            throw URLError(.badURL)
+        }
         var request = URLRequest(url: url)
         request.httpMethod = method
         request.setValue(SupabaseConfig.anonKey, forHTTPHeaderField: "apikey")
@@ -238,7 +251,22 @@ private extension JSONEncoder {
 private extension JSONDecoder {
     static var supabase: JSONDecoder {
         let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
+        // Supabase returns fractional seconds (e.g. 2026-12-24T12:31:31.802938+00:00),
+        // which the built-in .iso8601 strategy rejects.
+        decoder.dateDecodingStrategy = .custom { decoder in
+            let container = try decoder.singleValueContainer()
+            let value = try container.decode(String.self)
+
+            let withFraction = ISO8601DateFormatter()
+            withFraction.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            if let date = withFraction.date(from: value) ?? ISO8601DateFormatter().date(from: value) {
+                return date
+            }
+            throw DecodingError.dataCorruptedError(
+                in: container,
+                debugDescription: "Invalid ISO 8601 date: \(value)"
+            )
+        }
         return decoder
     }
 }

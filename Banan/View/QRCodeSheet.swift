@@ -38,25 +38,34 @@ struct QRCodeSheet: View {
                     .accessibilityLabel("رمز QR لبدء المحادثة")
             }
 
-         
-            Button {
-                dismiss()
-                onStart()
-            } label: {
-                Text("بدء المحادثة")
-                    .font(.headline)
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 18)
-                    .background(blue, in: Capsule())
+            // The chat opens by itself as soon as the other person joins, so there is no start button.
+            VStack(spacing: 12) {
+                ProgressView()
+                    .controlSize(.large)
+                    .tint(blue)
+
+                Text("بانتظار اتصال الطرف الآخر")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
             }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .accessibilityElement(children: .combine)
         }
         .multilineTextAlignment(.center)
         .padding(.horizontal, 24)
         .padding(.top, 32)
         .padding(.bottom, 8)
         .onAppear { viewModel.generateQRCode() }
-        .presentationDetents([.height(560)])
+        // Cancelled automatically when the sheet goes away.
+        .task {
+            guard let id = UUID(uuidString: roomID),
+                  await SupabaseRoomWatcher.waitForHearingPerson(in: id)
+            else { return }
+            dismiss()
+            onStart()
+        }
+        .presentationDetents([.height(500)])
         .presentationCornerRadius(40)
         .presentationBackground(background)
         .preferredColorScheme(.light)

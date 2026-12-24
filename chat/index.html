@@ -2,59 +2,101 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf7f2">
   <title>محادثة Banan</title>
   <style>
-    :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "SF Arabic", sans-serif; }
-    body { margin: 0; background: #f7f5ef; color: #202936; }
-    main { max-width: 680px; min-height: 100vh; margin: auto; display: flex; flex-direction: column; }
-    header { padding: 18px 20px; background: #496dad; color: white; display: flex; align-items: center; justify-content: space-between; }
-    header h1 { margin: 0; font-size: 20px; }
-    #status { font-size: 13px; opacity: .9; }
-    #messages { flex: 1; padding: 18px; overflow-y: auto; }
-    .message { max-width: 78%; margin: 8px 0; padding: 11px 14px; border-radius: 16px; line-height: 1.5; white-space: pre-wrap; }
-    .deaf { background: #dce7f7; margin-left: auto; }
-    .hearing { background: #496dad; color: white; margin-right: auto; }
-    .system { text-align: center; color: #a33d3d; margin: 18px; }
-    form { display: flex; gap: 8px; padding: 12px; background: white; border-top: 1px solid #ddd; }
-    input { flex: 1; min-width: 0; border: 1px solid #ccd3df; border-radius: 22px; padding: 12px 15px; font-size: 16px; }
-    button { border: 0; border-radius: 22px; padding: 0 18px; background: #496dad; color: white; font-weight: 700; }
-    #end { background: #a94b4b; padding: 8px 13px; }
-    dialog { border: 0; border-radius: 18px; padding: 22px; max-width: 320px; }
-    dialog::backdrop { background: #0008; }
-    .dialog-actions { display: flex; gap: 8px; margin-top: 18px; }
-    .dialog-actions button { padding: 10px 16px; }
-    .cancel { background: #e3e6eb; color: #202936; }
+    /* Colors match BananTheme in the app. */
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Arabic", sans-serif;
+      --primary: #4a5ea8;
+      --background: #faf7f2;
+      --deaf-bubble: #e8e8ed;
+      --exit: #cc3838;
+      --ink: #1f212e;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; background: var(--background); color: var(--ink); }
+    main { max-width: 680px; height: 100dvh; margin: auto; display: flex; flex-direction: column; }
+    button { border: 0; cursor: pointer; font: inherit; }
+
+    header { padding: 10px 16px; display: flex; align-items: center; gap: 10px; }
+    .avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; }
+    .titles { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+    header h1 { margin: 0; font-size: 17px; font-weight: 600; }
+    #status { font-size: 12px; color: var(--primary); }
+    #end { flex: none; width: 38px; height: 38px; padding: 0; border-radius: 10px; background: rgba(204, 56, 56, .12); color: var(--exit); display: flex; align-items: center; justify-content: center; }
+    #end:disabled { opacity: .4; }
+
+    #messages { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .message { width: fit-content; max-width: calc(100% - 60px); padding: 10px 14px; border-radius: 18px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .deaf { background: var(--deaf-bubble); color: var(--ink); margin-inline-end: auto; }
+    .hearing { background: var(--primary); color: white; margin-inline-start: auto; }
+    .system { align-self: center; text-align: center; color: var(--exit); margin: 18px; }
+
+    form { padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); }
+    .field { display: flex; align-items: center; gap: 8px; padding: 6px; background: white; border-radius: 22px; }
+    #send { flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; }
+    #send:disabled { opacity: .4; }
+    input { flex: 1; min-width: 0; min-height: 34px; border: 0; outline: 0; background: transparent; padding: 0 4px; font-size: 16px; color: var(--ink); }
+
+    /* Matches the alert the app shows (BananAlert): glass card, text from the right, pill buttons. */
+    dialog { width: min(300px, calc(100vw - 48px)); padding: 20px; border: 0; border-radius: 34px; text-align: start; color: black; background: rgba(244, 244, 246, .88); -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6); box-shadow: 0 10px 40px rgba(0, 0, 0, .2); }
+    dialog::backdrop { background: rgba(0, 0, 0, .3); }
+    dialog h2 { margin: 0 0 6px; font-size: 17px; font-weight: 600; }
+    dialog p { margin: 0; font-size: 15px; color: #8a8a8e; }
+    .dialog-actions { display: flex; gap: 10px; margin-top: 14px; }
+    .dialog-actions button { flex: 1; height: 48px; padding: 0; border-radius: 24px; background: rgba(120, 120, 128, .18); color: black; font-size: 17px; font-weight: 500; outline: 0; }
+    #confirmEnd { color: #ff3b30; }
   </style>
 </head>
 <body>
 <main>
   <header>
-    <div>
-      <h1>محادثة Banan</h1>
+    <div class="avatar" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="8" r="4.5"/><path d="M3.5 21c0-4.7 3.8-7.5 8.5-7.5s8.5 2.8 8.5 7.5z"/></svg>
+    </div>
+    <div class="titles">
+      <h1>محادثة مباشرة</h1>
       <span id="status">جارٍ الاتصال…</span>
     </div>
-    <button id="end" type="button">إنهاء</button>
+    <button id="end" type="button" aria-label="إنهاء المحادثة">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M16 8l4 4-4 4M20 12H9"/></svg>
+    </button>
   </header>
   <section id="messages" aria-live="polite"></section>
   <form id="composer">
-    <input id="text" autocomplete="off" placeholder="اكتب رسالتك" aria-label="نص الرسالة">
-    <button type="submit">إرسال</button>
+    <div class="field">
+      <button id="send" type="submit" aria-label="إرسال" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      </button>
+      <input id="text" autocomplete="off" placeholder="اكتب رسالتك" aria-label="نص الرسالة">
+    </div>
   </form>
 </main>
 
 <dialog id="confirm">
-  <h2>إنهاء المحادثة؟</h2>
+  <h2>إنهاء المحادثة</h2>
   <p>هل أنت متأكد أنك تريد إنهاء المحادثة؟</p>
   <div class="dialog-actions">
-    <button id="cancel" class="cancel" type="button">إلغاء</button>
+    <button id="cancel" type="button">إلغاء</button>
     <button id="confirmEnd" type="button">تأكيد</button>
   </div>
 </dialog>
 
+<dialog id="peerLeft">
+  <h2>انتهت المحادثة</h2>
+  <p>الطرف الآخر خرج من المحادثة.</p>
+  <div class="dialog-actions">
+    <button id="peerLeftOk" type="button">حسنًا</button>
+  </div>
+</dialog>
+
 <script>
-const SUPABASE_URL = "https://keavgwwuxnsvqgkanmcd.supabase.co";
-const SUPABASE_KEY = "sb_publishable_0Pnw9GkXMoWzuOvpMx9Rwg_7MF2wKsf";
+const SUPABASE_URL = "https://xofhvncvqwkcpkmwuerq.supabase.co";
+const SUPABASE_KEY = "sb_publishable_KciXUyaGrOoW8ZkwYkBnkQ_itRO62EH";
 const room = new URLSearchParams(location.search).get("room");
 const headers = {
   apikey: SUPABASE_KEY,
@@ -68,6 +110,13 @@ let ended = false;
 const messages = document.querySelector("#messages");
 const status = document.querySelector("#status");
 const text = document.querySelector("#text");
+const send = document.querySelector("#send");
+
+// Like the app, the send button stays dimmed until there is something to send.
+function syncSend() {
+  send.disabled = ended || !text.value.trim();
+}
+text.addEventListener("input", syncSend);
 
 function api(path, options = {}) {
   return fetch(SUPABASE_URL + path, {
@@ -92,10 +141,32 @@ function addSystemMessage(value) {
   messages.append(item);
 }
 
+// crypto.randomUUID is only available on secure (https) pages.
+function uuid() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = [...bytes].map(b => b.toString(16).padStart(2, "0")).join("");
+  return hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) + "-" +
+    hex.slice(16, 20) + "-" + hex.slice(20);
+}
+
+// Stable per-room id for this browser, so a refresh or reopened link can rejoin.
+function clientId() {
+  const key = "banan.client." + room;
+  let id = localStorage.getItem(key);
+  if (!id) {
+    id = uuid();
+    localStorage.setItem(key, id);
+  }
+  return id;
+}
+
 async function joinRoom() {
   const response = await api("/rest/v1/rpc/join_chat_room", {
     method: "POST",
-    body: JSON.stringify({ p_room_id: room, p_role: "hearing" })
+    body: JSON.stringify({ p_room_id: room, p_role: "hearing", p_client_id: clientId() })
   });
   return response.ok && (await response.json()) === true;
 }
@@ -107,9 +178,10 @@ async function poll() {
     const rooms = await roomResponse.json();
     if (rooms[0]?.status === "ended") {
       ended = true;
-      addSystemMessage("الطرف الآخر خرج من المحادثة.");
       status.textContent = "انتهت المحادثة";
       text.disabled = true;
+      syncSend();
+      peerLeftDialog.showModal();
       return;
     }
 
@@ -123,7 +195,7 @@ async function poll() {
       if (!document.querySelector('[data-id="' + message.id + '"]')) addMessage(message);
       lastCreatedAt = message.created_at;
     }
-    status.textContent = "متصل";
+    status.textContent = "متصل الآن عبر الرمز";
   } catch {
     status.textContent = "جارٍ إعادة الاتصال…";
   }
@@ -141,10 +213,15 @@ document.querySelector("#composer").addEventListener("submit", async event => {
     body: JSON.stringify(message)
   });
   if (response.ok) {
-    addMessage({ ...message, id: crypto.randomUUID() }, "hearing");
+    addMessage({ ...message, id: uuid() }, "hearing");
     text.value = "";
+    syncSend();
   }
 });
+
+// Like the app's "انتهت المحادثة" alert, shown when the other side ends the chat.
+const peerLeftDialog = document.querySelector("#peerLeft");
+document.querySelector("#peerLeftOk").addEventListener("click", () => peerLeftDialog.close());
 
 const dialog = document.querySelector("#confirm");
 document.querySelector("#end").addEventListener("click", () => dialog.showModal());

@@ -27,6 +27,11 @@ create table if not exists public.chat_messages (
 alter table public.chat_rooms enable row level security;
 alter table public.chat_messages enable row level security;
 
+-- Needed when the project does not grant Data API access to new tables automatically.
+grant usage on schema public to anon;
+grant select, insert on public.chat_rooms to anon;
+grant select, insert on public.chat_messages to anon;
+
 create or replace function public.request_room_id()
 returns uuid
 language sql stable
@@ -37,48 +42,61 @@ as $$
     )::uuid;
 $$;
 
+-- Each role is claimed by one client id, so the same device can rejoin
+-- (refresh, reopen the link) while a third device is still rejected.
+alter table public.chat_rooms
+    add column if not exists deaf_client text;
+
+alter table public.chat_rooms
+    add column if not exists hearing_client text;
+
+-- Replaces the older two-argument version.
+drop function if exists public.join_chat_room(uuid, text);
+
 create or replace function public.join_chat_room(
     p_room_id uuid,
-    p_role text
+    p_role text,
+    p_client_id text
 )
 returns boolean
 language plpgsql
 security definer
 set search_path = public
 as $$
-declare
-    joined boolean := false;
 begin
-    if p_role not in ('deaf', 'hearing') then
+    if p_role not in ('deaf', 'hearing') or coalesce(p_client_id, '') = '' then
         return false;
     end if;
 
+    -- Create the room if the first phone has not registered it yet.
+    insert into public.chat_rooms (id)
+    values (p_room_id)
+    on conflict (id) do nothing;
+
     update public.chat_rooms
-    set deaf_connected = case
-            when p_role = 'deaf' then true
-            else deaf_connected
+    set deaf_connected = deaf_connected or p_role = 'deaf',
+        hearing_connected = hearing_connected or p_role = 'hearing',
+        deaf_client = case
+            when p_role = 'deaf' then p_client_id
+            else deaf_client
         end,
-        hearing_connected = case
-            when p_role = 'hearing' then true
-            else hearing_connected
+        hearing_client = case
+            when p_role = 'hearing' then p_client_id
+            else hearing_client
         end
     where id = p_room_id
       and status = 'active'
       and (
-          (p_role = 'deaf' and deaf_connected = false)
+          (p_role = 'deaf' and (deaf_client is null or deaf_client = p_client_id))
           or
-          (p_role = 'hearing' and hearing_connected = false)
+          (p_role = 'hearing' and (hearing_client is null or hearing_client = p_client_id))
       );
 
-    if found then
-        return true;
-    end if;
-
-    return false;
+    return found;
 end;
 $$;
 
-grant execute on function public.join_chat_room(uuid, text) to anon;
+grant execute on function public.join_chat_room(uuid, text, text) to anon;
 
 create or replace function public.end_chat_room(p_room_id uuid)
 returns boolean
