@@ -107,7 +107,7 @@ struct SignKeyboardView: View {
             }
             .padding(.top, 4)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(highContrast ? Color.black : Color.white, in: RoundedRectangle(cornerRadius: 8))
+            .background(highContrast ? Color.black : Color(.systemBackground), in: RoundedRectangle(cornerRadius: 8))
         }
         .buttonStyle(KeyPressStyle())
         .accessibilityLabel(SignAlphabet.isLetter(token) ? "حرف \(token)" : "رقم \(token)")
@@ -123,7 +123,7 @@ struct SignKeyboardView: View {
             }
             .foregroundStyle(highContrast ? Color.white : BananTheme.ink.opacity(0.7))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(highContrast ? Color.black : Color.white, in: RoundedRectangle(cornerRadius: 8))
+            .background(highContrast ? Color.black : Color(.systemBackground), in: RoundedRectangle(cornerRadius: 8))
         }
         .buttonStyle(KeyPressStyle())
         .accessibilityLabel("مسافة")

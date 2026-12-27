@@ -6,70 +6,72 @@ private let brandColor = Color(red: 0.31, green: 0.38, blue: 0.62)
 // MARK: - صفحة الإعدادات الرئيسية
 struct SettingsView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
     @State private var vm = SettingsViewModel()
+    @AppStorage("isDarkModeEnabled") private var isDarkModeEnabled = false
 
     var body: some View {
         @Bindable var vm = vm
 
         List {
             Section {
-                Button {
-                    vm.startEditingName()
-                } label: {
-                    VStack(spacing: 8) {
-                        ZStack {
-                            Circle().fill(brandColor)
-                            if vm.initial.isEmpty {
-                                Image(systemName: "person.fill")
-                                    .font(.largeTitle)
-                                    .foregroundStyle(.white)
-                            } else {
-                                Text(vm.initial)
-                                    .font(.largeTitle.bold())
-                                    .foregroundStyle(.white)
-                            }
-                        }
-                        .frame(width: 80, height: 80)
+                VStack(spacing: 16) {
+                    AppLogoView()
+                        .frame(width: 88, height: 88)
+                        .accessibilityLabel("شعار تطبيق بنان")
 
-                        HStack(spacing: 6) {
-                            Text(vm.displayName)
-                                .font(.headline)
-                                .foregroundStyle(vm.userName.isEmpty ? .secondary : .primary)
-                            Image(systemName: "pencil")
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                        }
+                    VStack(spacing: 12) {
+                        Text("نبذة عن التطبيق")
+                            .font(.title3.bold())
+                            .multilineTextAlignment(.center)
+
+                        Text("تطبيق يساعد على تسهيل التواصل بين مستخدمي لغة الإشارة والأشخاص من حولهم بطريقة بسيطة وسريعة.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 12)
                     }
                     .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.plain)
-                .listRowBackground(Color.clear)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
             }
 
-            Section("الاختصارات") {
+            Section("العام") {
+                Toggle(isOn: $isDarkModeEnabled) {
+                    Label("الوضع الليلي", systemImage: isDarkModeEnabled ? "moon.fill" : "sun.max.fill")
+                }
+            }
+
+            Section("التخصيص") {
+                NavigationLink {
+                    PreferencesPage(vm: vm)
+                } label: {
+                    Label("تفضيلاتي", systemImage: "slider.horizontal.3")
+                }
+
                 NavigationLink {
                     ShortcutsPage(vm: vm)
                 } label: {
                     Label("اختصاراتي", systemImage: "bolt.fill")
                 }
             }
-
-            Section("التفضيلات") {
-                NavigationLink {
-                    PreferencesPage(vm: vm)
-                } label: {
-                    Label("تفضيلاتي", systemImage: "slider.horizontal.3")
-                }
-            }
-
-            Section {
-                Button("تسجيل خروج", role: .destructive) {
-                    vm.logout()
-                }
-            }
         }
         .navigationTitle("الإعدادات")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.headline.weight(.semibold))
+                        .frame(width: 36, height: 36)
+                }
+                .accessibilityLabel("إغلاق الإعدادات")
+            }
+        }
         .alert("اسم المستخدم", isPresented: $vm.showEditName) {
             TextField("اكتبي اسمك", text: $vm.editedName)
             Button("حفظ") { vm.saveName() }
@@ -139,7 +141,6 @@ struct PreferencesPage: View {
     var body: some View {
         List {
             Section("تفضيلات الكيبورد") {
-                Toggle("تباين عالي في أزرار الكيبورد", isOn: $vm.highContrastKeyboard)
                 Toggle("إظهار الحرف العربي تحت الإشارة", isOn: $vm.showLettersUnderSigns)
             }
 
@@ -163,6 +164,37 @@ struct PreferencesPage: View {
             }
         }
         .navigationTitle("تفضيلاتي")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct AppLogoView: View {
+    var body: some View {
+        Image("BananLogo")
+            .resizable()
+            .scaledToFit()
+            .accessibilityLabel("شعار تطبيق بنان")
+    }
+}
+
+struct AboutAppPage: View {
+    var body: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "hands.sparkles.fill")
+                .font(.system(size: 72))
+                .foregroundStyle(brandColor)
+                .accessibilityLabel("شعار تطبيق بنان")
+
+            Text("بنان")
+                .font(.title.bold())
+
+            Text("تطبيق يساعد على تسهيل التواصل بين مستخدمي لغة الإشارة والأشخاص من حولهم بطريقة بسيطة وسريعة.")
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 24)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .navigationTitle("نبذة عن التطبيق")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

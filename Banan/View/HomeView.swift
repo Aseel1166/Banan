@@ -5,12 +5,9 @@ import SwiftData
 struct HomeView: View {
     @Environment(\.modelContext) private var modelContext
     @State private var viewModel = HomeViewModel()
+    @State private var showSettings = false
 
     var onSelectSession: (HomeSession) -> Void = { _ in }
-    var onOpenSettings: (() -> Void)? = nil
-
-    @State private var navigateToSettings = false
-
     private let accentBlue = Color("AZURE")
 
     var body: some View {
@@ -28,23 +25,18 @@ struct HomeView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        if let onOpenSettings {
-                            onOpenSettings()
-                        } else {
-                            navigateToSettings = true
-                        }
+                        showSettings = true
                     } label: {
                         Image(systemName: "gearshape.fill")
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundStyle(.white)
-                            .frame(width: 38, height: 38)
+                            .frame(width: 44, height: 44)
                             .background(accentBlue, in: Circle())
+                            .contentShape(Circle())
                     }
+                    .buttonStyle(.plain)
                     .accessibilityLabel("الإعدادات")
                 }
-            }
-            .navigationDestination(isPresented: $navigateToSettings) {
-                SettingsView()
             }
             .sheet(isPresented: $viewModel.showQR) {
                 QRCodeSheet(
@@ -56,11 +48,15 @@ struct HomeView: View {
                     }
                 )
             }
+            .sheet(isPresented: $showSettings) {
+                NavigationStack {
+                    SettingsView()
+                }
+            }
             .onAppear {
                 viewModel.configure(context: modelContext)
             }
         }
-        .preferredColorScheme(.light)
         .environment(\.layoutDirection, .rightToLeft)
     }
 
@@ -171,7 +167,7 @@ struct HomeView: View {
 
     private var cardBackground: some View {
         RoundedRectangle(cornerRadius: 14, style: .continuous)
-            .fill(.white)
+            .fill(Color(.secondarySystemBackground))
             .overlay(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .stroke(accentBlue.opacity(0.45), lineWidth: 1)
