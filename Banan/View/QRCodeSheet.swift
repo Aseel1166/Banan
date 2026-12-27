@@ -16,7 +16,7 @@ struct QRCodeSheet: View {
     }
 
     private let blue = Color(red: 0.29, green: 0.43, blue: 0.68)
-    private let background = Color(red: 0.98, green: 0.976, blue: 0.965)
+    private let background = Color(.systemBackground)
 
     var body: some View {
         VStack(spacing: 16) {
@@ -68,7 +68,6 @@ struct QRCodeSheet: View {
         .presentationDetents([.height(500)])
         .presentationCornerRadius(40)
         .presentationBackground(background)
-        .preferredColorScheme(.light)
     }
 }
 

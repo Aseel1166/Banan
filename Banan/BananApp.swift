@@ -5,7 +5,6 @@ import SwiftData
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .preferredColorScheme(.light)
         }
         .modelContainer(for: [
             HomeSession.self,

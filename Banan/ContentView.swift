@@ -7,6 +7,7 @@ struct ContentView: View {
 
     @State private var selectedSession: HomeSession?
     @State private var localRole: ChatRole = .deaf
+    @AppStorage("isDarkModeEnabled") private var isDarkModeEnabled = false
 
     private var hasCompletedInstructions: Bool {
         states.first?.hasCompletedInstructions ?? false
@@ -35,7 +36,7 @@ struct ContentView: View {
                 InstructionsView()
             }
         }
-        .preferredColorScheme(.light)
+        .preferredColorScheme(isDarkModeEnabled ? .dark : .light)
         .environment(\.layoutDirection, .rightToLeft)
         .onAppear {
             ensureDefaultShortcuts()

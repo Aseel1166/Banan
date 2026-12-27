@@ -45,7 +45,6 @@ struct InstructionsView: View {
                 viewModel.configure(context: modelContext)
             }
         }
-        .preferredColorScheme(.light)
         .environment(\.layoutDirection, .rightToLeft)
     }
 

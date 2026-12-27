@@ -134,7 +134,7 @@ struct ChatView: View {
                     .frame(minHeight: actionButtonSize)
             }
             .padding(6)
-            .background(.white, in: RoundedRectangle(cornerRadius: 22))
+            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 22))
 
             // Only the deaf person has shortcuts.
             if viewModel.activeRole == .deaf {
@@ -233,7 +233,7 @@ private struct ChatShortcutPanel: View {
                                 .lineLimit(1)
                         }
                         .frame(width: 110, height: 72)
-                        .background(.white, in: RoundedRectangle(cornerRadius: 16))
+                        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(shortcut.text)
