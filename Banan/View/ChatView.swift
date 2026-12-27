@@ -17,12 +17,19 @@ struct ChatView: View {
     @State private var showShortcuts = false
     @State private var showPeerLeft = false
 
+    /// Size of the round buttons around the input box (send, speak, shortcuts).
+    private let actionButtonSize: CGFloat = 44
+
     private var showsLetterLabels: Bool {
         userSettings.first?.showLettersUnderSigns ?? false
     }
 
     private var highContrastKeyboard: Bool {
         userSettings.first?.highContrastKeyboard ?? false
+    }
+
+    private var speechRate: Double {
+        userSettings.first?.speechRate ?? SpeechService.defaultRate
     }
 
     var body: some View {
@@ -85,6 +92,7 @@ struct ChatView: View {
         .onChange(of: viewModel.peerLeft) {
             showPeerLeft = viewModel.peerLeft
         }
+        .onDisappear { SpeechService.shared.stop() }
     }
 
     // The person looking at the screen decides how every message is shown:
@@ -98,7 +106,8 @@ struct ChatView: View {
                             message: message,
                             viewerRole: viewModel.activeRole,
                             showsLetterLabels: showsLetterLabels,
-                            maxBubbleWidth: listWidth - 32 - MessageBubble.minSideGap
+                            maxBubbleWidth: listWidth - 32 - MessageBubble.minSideGap,
+                            onSpeak: { SpeechService.shared.speak(message.text, rate: speechRate) }
                         )
                     }
                 }
@@ -117,8 +126,12 @@ struct ChatView: View {
         HStack(spacing: 10) {
             HStack(alignment: .bottom, spacing: 8) {
                 sendButton
+                // Only the deaf person's typed signs can be read aloud before sending.
+                if viewModel.activeRole == .deaf {
+                    speakButton
+                }
                 draftField
-                    .frame(minHeight: 34)
+                    .frame(minHeight: actionButtonSize)
             }
             .padding(6)
             .background(.white, in: RoundedRectangle(cornerRadius: 22))
@@ -157,14 +170,30 @@ struct ChatView: View {
             viewModel.send()
         } label: {
             Image(systemName: "arrow.up")
-                .font(.body.weight(.bold))
+                .font(.title3.weight(.bold))
                 .foregroundStyle(.white)
-                .frame(width: 34, height: 34)
+                .frame(width: actionButtonSize, height: actionButtonSize)
                 .background(BananTheme.primary, in: Circle())
         }
         .disabled(!viewModel.canSend)
         .opacity(viewModel.canSend ? 1 : 0.4)
         .accessibilityLabel("إرسال")
+    }
+
+    /// Reads the draft aloud before it is sent.
+    private var speakButton: some View {
+        Button {
+            SpeechService.shared.speak(viewModel.draftText, rate: speechRate)
+        } label: {
+            Image(systemName: "speaker.wave.2.fill")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(BananTheme.primary)
+                .frame(width: actionButtonSize, height: actionButtonSize)
+                .background(BananTheme.primary.opacity(0.12), in: Circle())
+        }
+        .disabled(!viewModel.canSend)
+        .opacity(viewModel.canSend ? 1 : 0.4)
+        .accessibilityLabel("نطق الرسالة")
     }
 
     private var shortcutsButton: some View {
@@ -174,9 +203,9 @@ struct ChatView: View {
             }
         } label: {
             Image(systemName: "chevron.up")
-                .font(.body.weight(.bold))
+                .font(.title3.weight(.bold))
                 .foregroundStyle(.white)
-                .frame(width: 34, height: 34)
+                .frame(width: actionButtonSize, height: actionButtonSize)
                 .background(BananTheme.primary, in: Circle())
         }
         .accessibilityLabel("الاختصارات")
@@ -299,12 +328,26 @@ struct MessageBubble: View {
     var showsLetterLabels = true
     /// The most width the bubble may take, padding included.
     let maxBubbleWidth: CGFloat
+    /// Reads the message aloud from the small button beside the bubble. `nil` hides the button.
+    var onSpeak: (() -> Void)? = nil
 
     private var isDeaf: Bool { message.sender == .deaf }
 
+    /// The speak button and its margins sit inside the gap kept free beside the bubble.
+    private static let speakButtonSize: CGFloat = 32
+    private static let speakSlot: CGFloat = speakButtonSize + 12
+
+    /// What is left of the free gap once the speak button has taken its room.
+    private var sideGap: CGFloat {
+        onSpeak == nil ? Self.minSideGap : Self.minSideGap - Self.speakSlot
+    }
+
     var body: some View {
         HStack(spacing: 0) {
-            if !isDeaf { Spacer(minLength: Self.minSideGap) }
+            if !isDeaf {
+                Spacer(minLength: sideGap)
+                speakButton
+            }
 
             content
                 .background(
@@ -312,7 +355,26 @@ struct MessageBubble: View {
                     in: RoundedRectangle(cornerRadius: 18)
                 )
 
-            if isDeaf { Spacer(minLength: Self.minSideGap) }
+            if isDeaf {
+                speakButton
+                Spacer(minLength: sideGap)
+            }
+        }
+    }
+
+    /// A small version of the speak button next to the input box, on the side facing the empty space.
+    @ViewBuilder
+    private var speakButton: some View {
+        if let onSpeak {
+            Button(action: onSpeak) {
+                Image(systemName: "speaker.wave.2.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(BananTheme.primary)
+                    .frame(width: Self.speakButtonSize, height: Self.speakButtonSize)
+                    .background(BananTheme.primary.opacity(0.12), in: Circle())
+            }
+            .padding(.horizontal, 6)
+            .accessibilityLabel("نطق الرسالة")
         }
     }
 

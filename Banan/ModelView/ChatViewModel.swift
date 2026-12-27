@@ -60,7 +60,7 @@ final class ChatViewModel {
     }
 
     /// The active person's draft as plain text.
-    private var draftText: String {
+    var draftText: String {
         switch activeRole {
         case .deaf: signDraft.joined()
         case .hearing: hearingDraft
