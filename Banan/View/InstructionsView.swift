@@ -7,119 +7,117 @@
 
 import SwiftUI
 import SwiftData
-
-// ملاحظة لـ شادن / الفريق بخصوص الربط مع صفحة التعليمات:
-// عند الضغط على "التالي" يتم حفظ إتمام التعليمات محلياً عبر SwiftData (InstructionState) ثم الانتقال مباشرة إلى HomeView.
-// إذا أراد الفريق لاحقاً إضافة خيار إعادة عرض التعليمات من الإعدادات، يمكن تحديث hasCompletedInstructions عبر SwiftData.
+import Lottie
 
 struct InstructionsView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var viewModel = InstructionsViewModel()
-
-    @State private var navigateToHome = false
+    @State private var currentPage = 0
 
     private let accentBlue = Color("AZURE")
 
+    // ربط كل صفحة باسم ملف Lottie الموجود داخل المشروع (بدون .json)
+    private let pageFiles = [
+        "page1_sign",
+        "page2_reply",
+        "page3_qr",
+        "page4_one_phone"
+    ]
+
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 32) {
-                        headerSection
-                        itemsSection
-                        Spacer(minLength: 24)
-                    }
-                    .padding(.horizontal, 24)
-                    .padding(.top, 32)
-                    .padding(.bottom, 16)
+        VStack(spacing: 16) {
+            TabView(selection: $currentPage) {
+                ForEach(Array(viewModel.items.enumerated()), id: \.element.id) { index, item in
+                    pageView(
+                        item: item,
+                        fileName: index < pageFiles.count ? pageFiles[index] : ""
+                    )
+                    .tag(index)
                 }
+            }
+            .tabViewStyle(.page(indexDisplayMode: .always))
+            .indexViewStyle(.page(backgroundDisplayMode: .always))
 
-                bottomActionSection
-            }
-            .background(Color(.systemGroupedBackground).opacity(0.2))
-            .navigationDestination(isPresented: $navigateToHome) {
-                HomeView()
-                    .navigationBarBackButtonHidden(true)
-            }
-            .onAppear {
-                viewModel.configure(context: modelContext)
-            }
+            bottomActionSection
         }
+        .background(Color(.systemGroupedBackground).opacity(0.2))
         .environment(\.layoutDirection, .rightToLeft)
+        .onAppear {
+            viewModel.configure(context: modelContext)
+        }
     }
 
-    private var headerSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("كيف يعمل تطبيق بنان")
-                        .font(.system(.largeTitle, design: .rounded).weight(.bold))
-                        .foregroundStyle(.primary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .accessibilityAddTraits(.isHeader)
+    private func pageView(item: InstructionItem, fileName: String) -> some View {
+        VStack(spacing: 16) {
+            animationView(fileName: fileName, accessibilityLabel: item.title)
+                .aspectRatio(342 / 450, contentMode: .fit)
 
-            Text("تواصل يومي سريع ومستقل دون الحاجة لمترجم")
-                .font(.subheadline)
+            Text(item.title)
+                .font(.system(.largeTitle, design: .rounded).weight(.bold))
+                .foregroundStyle(.primary)
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
+
+            Text(item.description)
+                .font(.title3)
                 .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
                 .lineSpacing(4)
-                .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .padding(.horizontal, 24)
+        .padding(.bottom, 40)
     }
 
-    private var itemsSection: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            ForEach(viewModel.items) { item in
-                HStack(alignment: .top, spacing: 16) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(item.title)
-                            .font(.headline)
-                            .foregroundStyle(.primary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-
-                        Text(item.description)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .lineSpacing(4)
-                            .multilineTextAlignment(.leading)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-
-                    iconBadge(systemName: item.systemImage)
-                }
-                .accessibilityElement(children: .combine)
+    @ViewBuilder
+    private func animationView(fileName: String, accessibilityLabel: String) -> some View {
+        if let animation = LottieAnimation.named(fileName) {
+            if reduceMotion {
+                LottieView(animation: animation)
+                    .currentProgress(0.5)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(accessibilityLabel)
+            } else {
+                LottieView(animation: animation)
+                    .playing(loopMode: .loop)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(accessibilityLabel)
             }
+        } else {
+            RoundedRectangle(cornerRadius: 32, style: .continuous)
+                .fill(accentBlue.opacity(0.08))
+                .overlay(
+                    Text("ملف الحركة غير متوفر: \(fileName)")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                )
         }
-    }
-
-    private func iconBadge(systemName: String) -> some View {
-        Image(systemName: systemName)
-            .font(.system(size: 20, weight: .semibold))
-            .foregroundStyle(.white)
-            .frame(width: 48, height: 48)
-            .background(
-                accentBlue,
-                in: RoundedRectangle(cornerRadius: 12, style: .continuous)
-            )
-            .accessibilityHidden(true)
     }
 
     private var bottomActionSection: some View {
-        VStack(spacing: 0) {
-            Button {
+        Button {
+            if currentPage == viewModel.items.count - 1 {
                 viewModel.completeInstructions()
-                navigateToHome = true
-            } label: {
-                Text("التالي")
-                    .font(.headline)
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 56)
-                    .background(accentBlue, in: Capsule())
+            } else {
+                withAnimation(reduceMotion ? nil : .default) {
+                    currentPage += 1
+                }
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 12)
-            .padding(.bottom, 24)
-            .accessibilityHint("يحفظ إتمام التعليمات محلياً وينتقل إلى الصفحة الرئيسية")
+        } label: {
+            Text(currentPage == viewModel.items.count - 1 ? "ابدأ" : "التالي")
+                .font(.headline)
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: 56)
+                .background(accentBlue, in: Capsule())
         }
-        .background(Color(.systemGroupedBackground).opacity(0.2))
+        .padding(.horizontal, 24)
+        .padding(.bottom, 24)
+        .accessibilityHint(
+            currentPage == viewModel.items.count - 1
+            ? "يحفظ إتمام التعليمات محلياً وينتقل إلى الصفحة الرئيسية"
+            : "ينتقل إلى الصفحة التالية من التعليمات"
+        )
     }
 }
 
