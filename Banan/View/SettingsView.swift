@@ -142,6 +142,25 @@ struct PreferencesPage: View {
                 Toggle("تباين عالي في أزرار الكيبورد", isOn: $vm.highContrastKeyboard)
                 Toggle("إظهار الحرف العربي تحت الإشارة", isOn: $vm.showLettersUnderSigns)
             }
+
+            Section {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("سرعة الصوت")
+                    Slider(value: $vm.speechRate, in: SpeechService.rateRange, step: 0.05) {
+                        Text("سرعة الصوت")
+                    } minimumValueLabel: {
+                        Text("بطيء")
+                    } maximumValueLabel: {
+                        Text("سريع")
+                    }
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                }
+            } header: {
+                Text("النطق")
+            } footer: {
+                Text("تُنطق الرسالة بصوت عالٍ عند الضغط على زر السماعة، جنب صندوق الكتابة أو جنب الرسالة.")
+            }
         }
         .navigationTitle("تفضيلاتي")
         .navigationBarTitleDisplayMode(.inline)

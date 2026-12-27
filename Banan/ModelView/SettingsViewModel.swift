@@ -89,6 +89,14 @@ final class SettingsViewModel {
         }
     }
 
+    var speechRate: Double {
+        get { settings?.speechRate ?? SpeechService.defaultRate }
+        set {
+            settings?.speechRate = newValue
+            save()
+        }
+    }
+
     var canSave: Bool {
         !newEmoji.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
         !newText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
