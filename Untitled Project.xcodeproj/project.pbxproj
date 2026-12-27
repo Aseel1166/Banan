@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		60F9973230E1837500CC3F88 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 60F9973130E1837500CC3F88 /* Lottie */; };
 		EFE1C9DC30DBEC4D000F108B /* BananClip.app in Embed App Clips */ = {isa = PBXBuildFile; fileRef = EFE1C9D030DBEC4B000F108B /* BananClip.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -80,6 +81,7 @@
 		000000000000000130000000 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				60F9973230E1837500CC3F88 /* Lottie in Frameworks */,
 			);
 		};
 		EFE1C9CD30DBEC4B000F108B /* Frameworks */ = {
@@ -156,6 +158,9 @@
 				000000000000000000000010 /* Banan */,
 			);
 			name = Banan;
+			packageProductDependencies = (
+				60F9973130E1837500CC3F88 /* Lottie */,
+			);
 			productName = Banan;
 			productReference = 000000000000000000000120 /* Banan.app */;
 			productType = "com.apple.product-type.application";
@@ -205,6 +210,9 @@
 			);
 			mainGroup = 000000000000000000000001;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				60F9973030E1837500CC3F88 /* XCRemoteSwiftPackageReference "lottie-ios" */,
+			);
 			preferredProjectObjectVersion = 90;
 			productRefGroup = 000000000000000000000020 /* Products */;
 			projectDirPath = "";
@@ -572,6 +580,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		60F9973030E1837500CC3F88 /* XCRemoteSwiftPackageReference "lottie-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/airbnb/lottie-ios";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.6.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		60F9973130E1837500CC3F88 /* Lottie */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 60F9973030E1837500CC3F88 /* XCRemoteSwiftPackageReference "lottie-ios" */;
+			productName = Lottie;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 000000000000000000000000 /* Project object */;
 }
