@@ -9,6 +9,6 @@ struct ChatRoom: Identifiable {
 
     /// HTTPS invocation URL for the App Clip experience.
     var clipURL: String {
-        "https://shdn83.github.io/chat?room=\(id)"
+        "https://aseel1166.github.io/chat?room=\(id)"
     }
 }

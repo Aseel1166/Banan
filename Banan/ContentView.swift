@@ -47,7 +47,7 @@ struct ContentView: View {
 
     private func openInvitation(_ url: URL) {
         guard (url.scheme == "banan" ||
-               url.host == "shdn83.github.io"),
+               url.host == "aseel1166.github.io"),
               url.path == "/chat" || url.host == "chat",
               let roomID = URLComponents(url: url, resolvingAgainstBaseURL: false)?
                 .queryItems?
