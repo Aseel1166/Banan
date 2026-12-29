@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 
 /// Chat screen used for both QR chat and one-phone chat.
 struct ChatView: View {
@@ -17,6 +18,9 @@ struct ChatView: View {
     @State private var showShortcuts = false
     @State private var showPeerLeft = false
     @State private var deafKeyboardMode: DeafKeyboardMode = .sign
+    /// The language of the normal keyboard once it has finished opening. A later change of
+    /// language means the globe key was pressed.
+    @State private var normalKeyboardLanguage: String?
 
     private enum DeafKeyboardMode {
         case sign
@@ -36,6 +40,10 @@ struct ChatView: View {
 
     private var speechRate: Double {
         userSettings.first?.speechRate ?? SpeechService.defaultRate
+    }
+
+    private var showsCaptions: Bool {
+        userSettings.first?.showsCaptions ?? false
     }
 
     private var activeDraftText: String {
@@ -116,9 +124,48 @@ struct ChatView: View {
             showPeerLeft = viewModel.peerLeft
         }
         .onChange(of: deafKeyboardMode) {
+            if deafKeyboardMode == .arabic { normalKeyboardLanguage = nil }
             isFieldFocused = deafKeyboardMode == .arabic && viewModel.activeRole == .deaf
         }
+        // The globe key of the normal keyboard belongs to the system and cannot be customised,
+        // but pressing it changes the keyboard, which we use to go back to the sign keyboard.
+        .task {
+            for await notification in NotificationCenter.default.notifications(
+                named: UITextInputMode.currentInputModeDidChangeNotification
+            ) {
+                _ = notification
+                returnToSignKeyboardIfGlobePressed()
+            }
+        }
         .onDisappear { SpeechService.shared.stop() }
+    }
+
+    /// The language of the keyboard that is showing, read from the text field that has focus
+    /// ("emoji" for the emoji keyboard). The change notification itself does not carry it.
+    private func currentKeyboardLanguage() -> String? {
+        func focusedView(in view: UIView) -> UIView? {
+            if view.isFirstResponder { return view }
+            return view.subviews.lazy.compactMap { focusedView(in: $0) }.first
+        }
+        let windows = UIApplication.shared.connectedScenes
+            .compactMap { ($0 as? UIWindowScene)?.windows }
+            .flatMap { $0 }
+        return windows.lazy.compactMap { focusedView(in: $0) }.first?.textInputMode?.primaryLanguage
+    }
+
+    private func returnToSignKeyboardIfGlobePressed() {
+        guard viewModel.activeRole == .deaf, deafKeyboardMode == .arabic,
+              let language = currentKeyboardLanguage()
+        else { return }
+
+        // The first report after opening is the keyboard setting itself up, however long it takes.
+        guard let openedLanguage = normalKeyboardLanguage else {
+            normalKeyboardLanguage = language
+            return
+        }
+        // The emoji key also changes the keyboard, but it is not the globe key.
+        guard language != openedLanguage, language != "emoji" else { return }
+        deafKeyboardMode = .sign
     }
 
     // The person looking at the screen decides how every message is shown:
@@ -133,7 +180,8 @@ struct ChatView: View {
                             viewerRole: viewModel.activeRole,
                             showsLetterLabels: showsLetterLabels,
                             maxBubbleWidth: listWidth - 32 - MessageBubble.minSideGap,
-                            onSpeak: { SpeechService.shared.speak(message.text, rate: speechRate) }
+                            onSpeak: { SpeechService.shared.speak(message.text, rate: speechRate) },
+                            showsCaption: showsCaptions
                         )
                     }
                 }
@@ -342,22 +390,26 @@ private struct RoleSwitcher: View {
                 Button {
                     withAnimation(.easeInOut(duration: 0.2)) { onSelect(role) }
                 } label: {
-                    Text(role.title)
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(selection == role ? .white : BananTheme.ink)
+                    // An ear for the hearing person and a crossed-out ear for the deaf person.
+                    Image(role == .deaf ? "EarDeaf" : "EarHearing")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(height: 26)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
+                        .padding(.vertical, 5)
                         .background {
                             if selection == role {
                                 Capsule().fill(BananTheme.primary)
                             }
                         }
                 }
+                .accessibilityLabel(role.personTitle)
                 .accessibilityAddTraits(selection == role ? .isSelected : [])
             }
         }
         .padding(3)
-        .background(BananTheme.deafBubble, in: Capsule())
+        // A visible gray track behind the two choices, in light and dark mode.
+        .background(Color(.systemGray5), in: Capsule())
     }
 }
 
@@ -375,8 +427,19 @@ struct MessageBubble: View {
     let maxBubbleWidth: CGFloat
     /// Reads the message aloud from the small button beside the bubble. `nil` hides the button.
     var onSpeak: (() -> Void)? = nil
+    /// Shows the message as gray Arabic text under the signs. Only the person who sees signs gets it.
+    var showsCaption = false
+
+    /// Width of the bubble once laid out, so the caption can line up with it.
+    @State private var bubbleWidth: CGFloat = 0
 
     private var isDeaf: Bool { message.sender == .deaf }
+
+    private var caption: String? {
+        guard showsCaption, viewerRole == .deaf else { return nil }
+        let text = message.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty ? nil : text
+    }
 
     /// The speak button and its margins sit inside the gap kept free beside the bubble.
     private static let speakButtonSize: CGFloat = 32
@@ -388,6 +451,26 @@ struct MessageBubble: View {
     }
 
     var body: some View {
+        // The caption lines up with the bubble, on the side of whoever sent the message.
+        VStack(alignment: isDeaf ? .leading : .trailing, spacing: 4) {
+            row
+
+            if let caption {
+                // The caption is as wide as the bubble and starts at its right edge, because Arabic is read
+                // from the right. Without a measured width yet, it falls back to the widest a bubble can be.
+                Text(caption)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.leading)
+                    .padding(.horizontal, 4)
+                    .frame(width: bubbleWidth > 0 ? bubbleWidth : maxBubbleWidth, alignment: .leading)
+                    // The signs already have an accessibility label with this text.
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+
+    private var row: some View {
         HStack(spacing: 0) {
             if !isDeaf {
                 Spacer(minLength: sideGap)
@@ -399,6 +482,7 @@ struct MessageBubble: View {
                     isDeaf ? BananTheme.deafBubble : BananTheme.primary,
                     in: RoundedRectangle(cornerRadius: 18)
                 )
+                .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { bubbleWidth = $0 }
 
             if isDeaf {
                 speakButton

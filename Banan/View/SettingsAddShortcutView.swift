@@ -28,7 +28,10 @@ struct SettingsAddShortcutView: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
 
-                    TextField("اكتبي الجملة", text: $vm.newText)
+                    // The vertical axis keeps the Arabic text aligned to the right, like the chat field.
+                    TextField("اكتب الاختصار", text: $vm.newText, axis: .vertical)
+                        .lineLimit(1...4)
+                        .multilineTextAlignment(.leading)
                         .padding()
                         .background(Color(.secondarySystemBackground))
                         .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -38,15 +41,17 @@ struct SettingsAddShortcutView: View {
             .navigationTitle("اختصار جديد")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("إلغاء") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("حفظ") {
+                // Save on the right and cancel on the left. The layout is right-to-left, so
+                // "leading" is the right side.
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("حفظ", role: .confirm) {
                         vm.saveNewShortcut()
                         dismiss()
                     }
                     .disabled(!vm.canSave)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("إلغاء", role: .cancel) { dismiss() }
                 }
             }
         }

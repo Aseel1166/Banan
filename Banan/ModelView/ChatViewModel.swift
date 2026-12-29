@@ -82,7 +82,7 @@ final class ChatViewModel {
     var subtitle: String {
         switch mode {
         case .qr: "متصل الآن عبر الرمز"
-        case .onePhone: "دور \(activeRole.title) يكتب"
+        case .onePhone: "دور \(activeRole.personTitle) يكتب"
         }
     }
 

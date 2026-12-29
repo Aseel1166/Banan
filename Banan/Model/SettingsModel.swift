@@ -34,16 +34,19 @@ final class UserSettings {
     var userName: String
     var highContrastKeyboard: Bool
     var showLettersUnderSigns: Bool
-    // The default lets SwiftData add this to settings saved by older versions.
+    // The defaults let SwiftData add these to settings saved by older versions.
     var speechRate: Double = 0.5
+    var showsCaptions: Bool = false
 
     init(userName: String = "",
          highContrastKeyboard: Bool = false,
          showLettersUnderSigns: Bool = false,
-         speechRate: Double = 0.5) {
+         speechRate: Double = 0.5,
+         showsCaptions: Bool = false) {
         self.userName = userName
         self.highContrastKeyboard = highContrastKeyboard
         self.showLettersUnderSigns = showLettersUnderSigns
         self.speechRate = speechRate
+        self.showsCaptions = showsCaptions
     }
 }
