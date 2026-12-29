@@ -3,12 +3,13 @@ import Foundation
 /// Layout of the sign keyboard. Each string is also the name of its image in `SignHands`
 /// or `SignNumbers`.
 enum SignAlphabet {
-    /// Letter rows, listed in reading order (right to left).
+    /// Arabic keyboard order, kept in four rows so the sign keys remain large and readable.
+    /// Each row follows the standard Arabic keyboard sequence from right to left.
     static let rows: [[String]] = [
-        ["ا", "ب", "ت", "ث", "ج", "ح", "خ"],
-        ["د", "ذ", "ر", "ز", "س", "ش", "ص"],
-        ["ض", "ط", "ظ", "ع", "غ", "ف", "ق"],
-        ["ك", "ل", "م", "ن", "ه", "و", "ي"]
+        ["ض", "ص", "ث", "ق", "ف", "غ", "ع"],
+        ["ه", "خ", "ح", "ج", "د", "ذ", "ش"],
+        ["س", "ي", "ب", "ل", "ا", "ت", "ن"],
+        ["م", "ك", "ط", "ر", "و", "ز", "ظ"]
     ]
 
     /// The two keys next to the space bar, listed right to left.
@@ -34,6 +35,16 @@ enum SignAlphabet {
 
     /// Every letter and digit that has a sign image.
     static let signs = Set(rows.joined()).union(extras).union(digitsByValue)
+
+    /// The standard Arabic keyboard includes letters whose sign artwork is represented
+    /// by the closest available sign image.
+    static func imageToken(for token: String) -> String {
+        switch token {
+        case "ئ", "ى": "ي"
+        case "ؤ": "و"
+        default: token
+        }
+    }
 
     // Letters the sign alphabet has no separate sign for, shown with the closest one.
     // Western (0-9) and Persian (۰-۹) digits are shown as the Arabic-Indic digit with the same value.

@@ -16,6 +16,12 @@ struct ChatView: View {
     @State private var listWidth: CGFloat = 390
     @State private var showShortcuts = false
     @State private var showPeerLeft = false
+    @State private var deafKeyboardMode: DeafKeyboardMode = .sign
+
+    private enum DeafKeyboardMode {
+        case sign
+        case arabic
+    }
 
     /// Size of the round buttons around the input box (send, speak, shortcuts).
     private let actionButtonSize: CGFloat = 44
@@ -30,6 +36,17 @@ struct ChatView: View {
 
     private var speechRate: Double {
         userSettings.first?.speechRate ?? SpeechService.defaultRate
+    }
+
+    private var activeDraftText: String {
+        if viewModel.activeRole == .deaf, deafKeyboardMode == .arabic {
+            return viewModel.deafKeyboardDraft
+        }
+        return viewModel.draftText
+    }
+
+    private var canSendActiveDraft: Bool {
+        !activeDraftText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     var body: some View {
@@ -52,20 +69,26 @@ struct ChatView: View {
             inputBar
                 .layoutPriority(1)
 
-            if viewModel.activeRole == .deaf && showShortcuts {
-                ChatShortcutPanel(shortcuts: shortcuts) { shortcut in
-                    viewModel.send(shortcut.text)
+            if viewModel.activeRole == .deaf {
+                if showShortcuts {
+                    ChatShortcutPanel(shortcuts: shortcuts) { shortcut in
+                        viewModel.send(shortcut.text)
+                    }
+                    .layoutPriority(1)
+                } else if deafKeyboardMode == .sign {
+                    SignKeyboardView(
+                        showsLetterLabels: showsLetterLabels,
+                        highContrast: highContrastKeyboard,
+                        onLetter: viewModel.append,
+                        onSpace: viewModel.appendSpace,
+                        onDelete: viewModel.deleteLast,
+                        onSwitchToNormalKeyboard: {
+                            deafKeyboardMode = .arabic
+                            isFieldFocused = true
+                        }
+                    )
+                    .layoutPriority(1)
                 }
-                .layoutPriority(1)
-            } else if viewModel.activeRole == .deaf {
-                SignKeyboardView(
-                    showsLetterLabels: showsLetterLabels,
-                    highContrast: highContrastKeyboard,
-                    onLetter: viewModel.append,
-                    onSpace: viewModel.appendSpace,
-                    onDelete: viewModel.deleteLast
-                )
-                .layoutPriority(1)
             }
         }
         .background(BananTheme.background)
@@ -91,6 +114,9 @@ struct ChatView: View {
         )
         .onChange(of: viewModel.peerLeft) {
             showPeerLeft = viewModel.peerLeft
+        }
+        .onChange(of: deafKeyboardMode) {
+            isFieldFocused = deafKeyboardMode == .arabic && viewModel.activeRole == .deaf
         }
         .onDisappear { SpeechService.shared.stop() }
     }
@@ -149,8 +175,12 @@ struct ChatView: View {
     private var draftField: some View {
         switch viewModel.activeRole {
         case .deaf:
-            // The sign keyboard types into the draft, so the field only displays it.
-            SignDraftView(tokens: viewModel.signDraft, showsLetterLabels: showsLetterLabels)
+            if deafKeyboardMode == .sign {
+                // The sign keyboard types into the draft, so the field only displays it.
+                SignDraftView(tokens: viewModel.signDraft, showsLetterLabels: showsLetterLabels)
+            } else {
+                deafArabicDraftField
+            }
         case .hearing:
             // The vertical axis lets the field grow like the deaf person's field,
             // and keeps the text aligned to the right in Arabic.
@@ -165,9 +195,24 @@ struct ChatView: View {
         }
     }
 
+    private var deafArabicDraftField: some View {
+        TextField("اكتب رسالتك", text: $viewModel.deafKeyboardDraft, axis: .vertical)
+            .lineLimit(1...5)
+            .multilineTextAlignment(.leading)
+            .foregroundStyle(BananTheme.ink)
+            .focused($isFieldFocused)
+            .submitLabel(.send)
+            .onSubmit { viewModel.sendDeafKeyboardDraft() }
+            .onAppear { isFieldFocused = true }
+    }
+
     private var sendButton: some View {
         Button {
-            viewModel.send()
+            if viewModel.activeRole == .deaf, deafKeyboardMode == .arabic {
+                viewModel.sendDeafKeyboardDraft()
+            } else {
+                viewModel.send()
+            }
         } label: {
             Image(systemName: "arrow.up")
                 .font(.title3.weight(.bold))
@@ -175,15 +220,15 @@ struct ChatView: View {
                 .frame(width: actionButtonSize, height: actionButtonSize)
                 .background(BananTheme.primary, in: Circle())
         }
-        .disabled(!viewModel.canSend)
-        .opacity(viewModel.canSend ? 1 : 0.4)
+        .disabled(!canSendActiveDraft)
+        .opacity(canSendActiveDraft ? 1 : 0.4)
         .accessibilityLabel("إرسال")
     }
 
     /// Reads the draft aloud before it is sent.
     private var speakButton: some View {
         Button {
-            SpeechService.shared.speak(viewModel.draftText, rate: speechRate)
+            SpeechService.shared.speak(activeDraftText, rate: speechRate)
         } label: {
             Image(systemName: "speaker.wave.2.fill")
                 .font(.body.weight(.semibold))
@@ -191,8 +236,8 @@ struct ChatView: View {
                 .frame(width: actionButtonSize, height: actionButtonSize)
                 .background(BananTheme.primary.opacity(0.12), in: Circle())
         }
-        .disabled(!viewModel.canSend)
-        .opacity(viewModel.canSend ? 1 : 0.4)
+        .disabled(!canSendActiveDraft)
+        .opacity(canSendActiveDraft ? 1 : 0.4)
         .accessibilityLabel("نطق الرسالة")
     }
 

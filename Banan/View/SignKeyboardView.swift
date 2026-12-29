@@ -8,13 +8,14 @@ struct SignKeyboardView: View {
     let onLetter: (String) -> Void
     let onSpace: () -> Void
     let onDelete: () -> Void
+    var onSwitchToNormalKeyboard: () -> Void = {}
 
     @State private var showsNumbers = false
 
     private let spacing: CGFloat = 6
     private let keyHeight: CGFloat = 58
 
-    /// Height of the four letter rows, which the number rows fill too so the keyboard doesn't resize.
+    /// Height of the four sign rows, matching the original keyboard size.
     private var keyBlockHeight: CGFloat { keyHeight * 4 + spacing * 3 }
 
     var body: some View {
@@ -75,6 +76,10 @@ struct SignKeyboardView: View {
                             .frame(width: column)
                     }
                 }
+                actionKey("الكيبورد العادي", action: onSwitchToNormalKeyboard) {
+                    Image(systemName: "globe")
+                }
+                .frame(width: column * 1.15)
                 spaceKey
                 actionKey(showsNumbers ? "الحروف" : "الأرقام", action: { showsNumbers.toggle() }) {
                     Text(showsNumbers ? "أبج" : "١٢٣")
@@ -96,7 +101,7 @@ struct SignKeyboardView: View {
                         .font(.footnote.weight(.bold))
                         .foregroundStyle(highContrast ? Color.white : BananTheme.ink)
                 }
-                Image(token)
+                Image(SignAlphabet.imageToken(for: token))
                     .resizable()
                     .scaledToFit()
                     // Wide signs like ع would touch the key edges, so keep a margin.
