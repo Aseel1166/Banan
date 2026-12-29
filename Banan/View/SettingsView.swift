@@ -114,15 +114,17 @@ struct ShortcutsPage: View {
             }
             .listStyle(.plain)
 
+            // A capsule that is only as wide as its content, like the app's other main buttons.
+            // In a right-to-left layout the "+" sits at the start, on the right.
             Button {
                 showAdd = true
             } label: {
-                Text("إضافة اختصار +")
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(brandColor)
+                Label("إضافة اختصار", systemImage: "plus")
+                    .font(.headline)
                     .foregroundStyle(.white)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                    .padding(.vertical, 14)
+                    .padding(.horizontal, 28)
+                    .background(brandColor, in: Capsule())
             }
             .padding()
         }
@@ -142,6 +144,14 @@ struct PreferencesPage: View {
         List {
             Section("تفضيلات الكيبورد") {
                 Toggle("إظهار الحرف العربي تحت الإشارة", isOn: $vm.showLettersUnderSigns)
+            }
+
+            Section {
+                Toggle("إظهار النص العربي تحت الرسائل", isOn: $vm.showsCaptions)
+            } header: {
+                Text("عرض الرسائل")
+            } footer: {
+                Text("يظهر نص كل رسالة بالعربي بخط رمادي تحت رسائل الإشارات، عشان تقرأ الكلام الكامل بسهولة.")
             }
 
             Section {

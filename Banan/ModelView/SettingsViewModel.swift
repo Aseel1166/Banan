@@ -97,6 +97,14 @@ final class SettingsViewModel {
         }
     }
 
+    var showsCaptions: Bool {
+        get { settings?.showsCaptions ?? false }
+        set {
+            settings?.showsCaptions = newValue
+            save()
+        }
+    }
+
     var canSave: Bool {
         !newEmoji.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
         !newText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty

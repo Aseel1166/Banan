@@ -60,6 +60,7 @@ struct SignKeyboardView: View {
         }
     }
 
+    // Right to left: delete, the extra letters, space, the normal keyboard switch, then the numbers key.
     // The side keys are a bit wider than a letter key and the space bar takes what is left.
     private var bottomRow: some View {
         GeometryReader { geometry in
@@ -76,11 +77,11 @@ struct SignKeyboardView: View {
                             .frame(width: column)
                     }
                 }
+                spaceKey
                 actionKey("الكيبورد العادي", action: onSwitchToNormalKeyboard) {
                     Image(systemName: "globe")
                 }
                 .frame(width: column * 1.15)
-                spaceKey
                 actionKey(showsNumbers ? "الحروف" : "الأرقام", action: { showsNumbers.toggle() }) {
                     Text(showsNumbers ? "أبج" : "١٢٣")
                         .fontWeight(.semibold)

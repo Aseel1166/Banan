@@ -11,6 +11,14 @@ enum ChatRole: Hashable {
         case .hearing: "اللغة العربية"
         }
     }
+
+    /// The person themselves, as in "the deaf person is typing".
+    var personTitle: String {
+        switch self {
+        case .deaf: "الأصم"
+        case .hearing: "السامع"
+        }
+    }
 }
 
 struct LiveChatMessage: Identifiable, Hashable {
