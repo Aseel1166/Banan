@@ -25,6 +25,7 @@ final class ChatViewModel {
     // Each person keeps their own unfinished message when the tab switches.
     /// The deaf person's draft, one entry per key pressed ("لا" is a single key) and " " for a space.
     private(set) var signDraft: [String] = []
+    var deafKeyboardDraft = ""
     var hearingDraft = ""
 
     init(
@@ -107,6 +108,13 @@ final class ChatViewModel {
     }
 
     // MARK: Sending
+
+    func sendDeafKeyboardDraft() {
+        let text = deafKeyboardDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        send(text)
+        deafKeyboardDraft = ""
+    }
 
     func send(_ text: String) {
         let trimmedText = text.trimmingCharacters(in: .whitespacesAndNewlines)

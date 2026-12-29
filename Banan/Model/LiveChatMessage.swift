@@ -7,8 +7,8 @@ enum ChatRole: Hashable {
 
     var title: String {
         switch self {
-        case .deaf: "الأصم"
-        case .hearing: "السامع"
+        case .deaf: "لغة الإشارة"
+        case .hearing: "اللغة العربية"
         }
     }
 }
