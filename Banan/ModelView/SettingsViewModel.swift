@@ -105,6 +105,14 @@ final class SettingsViewModel {
         }
     }
 
+    var showsDraftCaption: Bool {
+        get { settings?.showsDraftCaption ?? false }
+        set {
+            settings?.showsDraftCaption = newValue
+            save()
+        }
+    }
+
     var canSave: Bool {
         !newEmoji.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
         !newText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty

@@ -3,13 +3,13 @@ import Foundation
 /// Layout of the sign keyboard. Each string is also the name of its image in `SignHands`
 /// or `SignNumbers`.
 enum SignAlphabet {
-    /// Arabic keyboard order, kept in four rows so the sign keys remain large and readable.
-    /// Each row follows the standard Arabic keyboard sequence from right to left.
+    /// The letters in the order of the normal Arabic keyboard, read from the right and kept in four rows
+    /// of seven so the sign keys remain large and readable. ى has no sign of its own, and ة and ء are `extras`.
     static let rows: [[String]] = [
-        ["ض", "ص", "ث", "ق", "ف", "غ", "ع"],
-        ["ه", "خ", "ح", "ج", "د", "ذ", "ش"],
-        ["س", "ي", "ب", "ل", "ا", "ت", "ن"],
-        ["م", "ك", "ط", "ر", "و", "ز", "ظ"]
+        ["ج", "ح", "خ", "ه", "ع", "غ", "ف"],
+        ["ق", "ث", "ص", "ض", "ك", "م", "ن"],
+        ["ت", "ا", "ل", "ب", "ي", "س", "ش"],
+        ["و", "ر", "ز", "د", "ذ", "ط", "ظ"]
     ]
 
     /// The two keys next to the space bar, listed right to left.

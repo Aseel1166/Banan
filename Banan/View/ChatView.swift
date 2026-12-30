@@ -42,6 +42,10 @@ struct ChatView: View {
         userSettings.first?.speechRate ?? SpeechService.defaultRate
     }
 
+    private var showsDraftCaption: Bool {
+        userSettings.first?.showsDraftCaption ?? false
+    }
+
     private var showsCaptions: Bool {
         userSettings.first?.showsCaptions ?? false
     }
@@ -225,7 +229,7 @@ struct ChatView: View {
         case .deaf:
             if deafKeyboardMode == .sign {
                 // The sign keyboard types into the draft, so the field only displays it.
-                SignDraftView(tokens: viewModel.signDraft, showsLetterLabels: showsLetterLabels)
+                SignDraftView(tokens: viewModel.signDraft, showsLetterLabels: showsLetterLabels, showsCaption: showsDraftCaption)
             } else {
                 deafArabicDraftField
             }

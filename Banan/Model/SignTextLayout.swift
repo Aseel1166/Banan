@@ -2,10 +2,13 @@ import CoreGraphics
 
 /// How a run of sign tiles is split into lines and how big the tiles are.
 ///
-/// Words never break across lines, and the tiles shrink step by step so the whole text fits in
-/// `maxLines`. If it still doesn't fit at the smallest size, it simply has more lines.
+/// Words never break across lines. The tiles shrink step by step so the whole text fits in
+/// `maxLines`, and a word longer than a line shrinks the tiles further (down to `minimumTileWidth`)
+/// so that it stays in one piece. If the text still doesn't fit, it simply has more lines.
 struct SignTextLayout {
     static let tileWidths: [CGFloat] = [34, 30, 26, 22, 19]
+    /// The smallest tile used to keep one long word on a single line.
+    static let minimumTileWidth: CGFloat = 12
     static let spacing: CGFloat = 4
     static let gapWidth: CGFloat = 10
 
@@ -14,10 +17,11 @@ struct SignTextLayout {
     let lines: [[String]]
 
     init(tokens: [String], maxWidth: CGFloat, maxLines: Int, showsLabels: Bool) {
-        var width = Self.tileWidths[Self.tileWidths.count - 1]
+        let candidates = Self.candidateWidths(tokens: tokens, maxWidth: maxWidth)
+        var width = candidates[candidates.count - 1]
         var lines = Self.makeLines(tokens: tokens, tileWidth: width, maxWidth: maxWidth)
 
-        for candidate in Self.tileWidths {
+        for candidate in candidates {
             let candidateLines = Self.makeLines(tokens: tokens, tileWidth: candidate, maxWidth: maxWidth)
             if candidateLines.count <= maxLines {
                 width = candidate
@@ -29,6 +33,20 @@ struct SignTextLayout {
         self.tileWidth = width
         self.tileHeight = Self.tileHeight(forWidth: width, showsLabels: showsLabels)
         self.lines = lines
+    }
+
+    /// The tile sizes to try, largest first, leaving out the ones too wide for the longest word.
+    private static func candidateWidths(tokens: [String], maxWidth: CGFloat) -> [CGFloat] {
+        let longestWord = tokens.split(separator: " ").map(\.count).max() ?? 1
+        let count = CGFloat(longestWord)
+        let fitting = max(minimumTileWidth, floor((maxWidth - spacing * (count - 1)) / count))
+
+        var widths = tileWidths.filter { $0 <= fitting }
+        // A long word needs a size between the steps (or below the last one).
+        if widths.isEmpty || widths[widths.count - 1] > fitting, fitting < tileWidths[0] {
+            widths.append(fitting)
+        }
+        return widths
     }
 
     static func tileHeight(forWidth width: CGFloat, showsLabels: Bool) -> CGFloat {

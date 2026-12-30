@@ -7,15 +7,35 @@ import SwiftUI
 struct SignDraftView: View {
     let tokens: [String]
     var showsLetterLabels = true
+    /// Shows the typed text in small gray Arabic under the signs, like the captions under messages.
+    var showsCaption = false
 
     private let maxLines = 5
 
     @State private var availableWidth: CGFloat = 240
 
     var body: some View {
-        content
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { availableWidth = $0 }
+        VStack(alignment: .leading, spacing: 4) {
+            content
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            if let caption {
+                Text(caption)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.leading)
+                    .padding(.horizontal, 4)
+                    // The signs already read out these letters.
+                    .accessibilityHidden(true)
+            }
+        }
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { availableWidth = $0 }
+    }
+
+    private var caption: String? {
+        guard showsCaption else { return nil }
+        let text = tokens.joined().trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty ? nil : text
     }
 
     @ViewBuilder
