@@ -84,16 +84,13 @@ struct HomeView: View {
         .frame(maxWidth: .infinity)
     }
 
-    // MARK: - Chat bubble cards
+    // MARK: - Cards
 
-    /// Two chat bubbles that lean to opposite sides, like a conversation.
+    /// Two plain cards of the same width, stacked and aligned.
     private var cardsSection: some View {
         VStack(spacing: 20) {
             qrCard
-                .padding(.trailing, 12)
-
             sameDeviceCard
-                .padding(.leading, 12)
         }
     }
 
@@ -135,10 +132,9 @@ struct HomeView: View {
             .foregroundStyle(.white)
             .padding(.horizontal, 24)
             .padding(.vertical, 30)
-            .padding(.bottom, BubbleShape.tailHeight)
-            .background { BubbleShape(tail: .bottomLeft).fill(accentBlue) }
+            .background(accentBlue, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
         }
-        .buttonStyle(BubbleButtonStyle())
+        .buttonStyle(CardButtonStyle())
         .accessibilityElement(children: .combine)
     }
 
@@ -166,14 +162,13 @@ struct HomeView: View {
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 30)
-            .padding(.bottom, BubbleShape.tailHeight)
             .background {
-                BubbleShape(tail: .bottomRight)
+                RoundedRectangle(cornerRadius: 28, style: .continuous)
                     .fill(HomeBackground.bubbleWhite)
                     .shadow(color: .black.opacity(0.07), radius: 10, y: 4)
             }
         }
-        .buttonStyle(BubbleButtonStyle())
+        .buttonStyle(CardButtonStyle())
         .accessibilityElement(children: .combine)
     }
 
@@ -225,41 +220,9 @@ private struct HomeBackground: View {
     }
 }
 
-// MARK: - Bubble shape and button
+// MARK: - Button style
 
-/// A rounded chat bubble with a small tail under one of its bottom corners.
-private struct BubbleShape: Shape {
-    enum Tail { case bottomRight, bottomLeft }
-
-    /// How far the tail reaches below the bubble. Content needs this much extra room at the bottom.
-    static let tailHeight: CGFloat = 18
-
-    let tail: Tail
-
-    func path(in rect: CGRect) -> Path {
-        let body = CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: rect.height - Self.tailHeight)
-        var path = Path(roundedRect: body, cornerRadius: 34, style: .continuous)
-
-        let tailWidth: CGFloat = 26
-        let inset: CGFloat = 36
-        let outerX = tail == .bottomRight ? body.maxX - inset : body.minX + inset
-        let innerX = tail == .bottomRight ? outerX - tailWidth : outerX + tailWidth
-
-        // The outer side drops straight down; the inner side curves back up into the bubble.
-        var flag = Path()
-        flag.move(to: CGPoint(x: outerX, y: body.maxY - 2))
-        flag.addLine(to: CGPoint(x: outerX, y: body.maxY + Self.tailHeight))
-        flag.addQuadCurve(
-            to: CGPoint(x: innerX, y: body.maxY - 2),
-            control: CGPoint(x: innerX + (outerX - innerX) * 0.35, y: body.maxY + Self.tailHeight * 0.4)
-        )
-        flag.closeSubpath()
-        path.addPath(flag)
-        return path
-    }
-}
-
-private struct BubbleButtonStyle: ButtonStyle {
+private struct CardButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.97 : 1)

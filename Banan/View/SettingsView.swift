@@ -142,8 +142,13 @@ struct PreferencesPage: View {
 
     var body: some View {
         List {
-            Section("تفضيلات الكيبورد") {
+            Section {
                 Toggle("إظهار الحرف العربي تحت الإشارة", isOn: $vm.showLettersUnderSigns)
+                Toggle("إظهار النص العربي تحت الكتابة", isOn: $vm.showsDraftCaption)
+            } header: {
+                Text("تفضيلات الكيبورد")
+            } footer: {
+                Text("يظهر ما تكتبه بالعربي بخط رمادي صغير تحت الإشارات في خانة الكتابة.")
             }
 
             Section {

@@ -21,23 +21,23 @@ final class InstructionsViewModel {
     let items: [InstructionItem] = [
         InstructionItem(
             systemImage: "hand.raised.fill",
-            title: "اكتب بالإشارة",
-            description: "اختر حروف لغة الإشارة"
+            title: "تكلّم بإشارتك",
+            description: "اكتب رسالتك بحروف الإشارة"
         ),
         InstructionItem(
             systemImage: "keyboard",
-            title: "اكتب بالعربية",
-            description: "ردّ بكيبورد نصي"
+            title: "أقرأ الرد بالإشارة",
+            description: "هو يكتب، وأنت تشوفها إشارة"
         ),
         InstructionItem(
             systemImage: "qrcode",
-            title: "امسح رمز QR",
-            description: "اربط جهازين بسرعة"
+            title: "معكم جوالين؟",
+            description: "امسحوا الرمز وابدؤوا"
         ),
         InstructionItem(
             systemImage: "iphone.gen3",
-            title: "جوال واحد",
-            description: "تشاركا الشاشة والكتابة"
+            title: "معكم جوال واحد؟",
+            description: "اكتبوا بالدور"
         )
     ]
 

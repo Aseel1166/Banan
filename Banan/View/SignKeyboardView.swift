@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Keyboard where every key shows the sign for its Arabic letter or digit.
-/// The bottom-left key switches between the letters and the numbers.
+/// The keys under the letters switch to the numbers or the emojis; the globe below goes back to the normal keyboard.
 struct SignKeyboardView: View {
     var showsLetterLabels = true
     var highContrast = false
@@ -10,7 +10,17 @@ struct SignKeyboardView: View {
     let onDelete: () -> Void
     var onSwitchToNormalKeyboard: () -> Void = {}
 
-    @State private var showsNumbers = false
+    private enum Page { case letters, numbers, symbols, emoji }
+
+    @State private var page = Page.letters
+
+    /// Symbols and punctuation, like the symbols page of the normal keyboard. They have no sign, so they are typed as text.
+    private static let symbolRows: [[String]] = [
+        ["-", "/", ":", "؛", "(", ")", "﷼", "&", "@", "\""],
+        ["[", "]", "{", "}", "#", "%", "^", "*", "+", "="],
+        ["_", "\\", "|", "~", "<", ">", "$", "€", "¥", "•"],
+        [".", "،", "؟", "!", "'"]
+    ]
 
     private let spacing: CGFloat = 6
     private let keyHeight: CGFloat = 58
@@ -20,12 +30,14 @@ struct SignKeyboardView: View {
 
     var body: some View {
         VStack(spacing: spacing) {
-            if showsNumbers {
-                numberRows
-            } else {
-                letterRows
+            switch page {
+            case .letters: letterRows
+            case .numbers: numberRows
+            case .symbols: symbolRows
+            case .emoji: emojiGrid
             }
             bottomRow
+            switchRow
         }
         .padding(.horizontal, 6)
         .padding(.top, 8)
@@ -47,6 +59,19 @@ struct SignKeyboardView: View {
         }
     }
 
+    private var symbolRows: some View {
+        VStack(spacing: spacing) {
+            ForEach(Self.symbolRows, id: \.self) { row in
+                HStack(spacing: spacing) {
+                    ForEach(row, id: \.self) { symbol in
+                        symbolKey(symbol)
+                    }
+                }
+                .frame(height: keyHeight)
+            }
+        }
+    }
+
     private var numberRows: some View {
         VStack(spacing: spacing) {
             ForEach(SignAlphabet.digitRows, id: \.self) { row in
@@ -60,7 +85,63 @@ struct SignKeyboardView: View {
         }
     }
 
-    // Right to left: delete, the extra letters, space, the normal keyboard switch, then the numbers key.
+    /// Every emoji grouped like the system keyboard, with a bar of categories to jump between them.
+    private var emojiGrid: some View {
+        let barHeight: CGFloat = 34
+        return VStack(spacing: 4) {
+            ScrollViewReader { proxy in
+                ScrollView(.vertical, showsIndicators: false) {
+                    LazyVStack(alignment: .leading, spacing: 4, pinnedViews: []) {
+                        ForEach(EmojiCatalog.categories) { category in
+                            Text(category.title)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                                .padding(.horizontal, 4)
+                                .id(category.id)
+                            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 8), spacing: 0) {
+                                ForEach(category.emojis, id: \.self) { emoji in
+                                    Button {
+                                        onLetter(emoji)
+                                    } label: {
+                                        Text(emoji)
+                                            .font(.title)
+                                            .frame(maxWidth: .infinity)
+                                            .frame(height: 44)
+                                            .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(KeyPressStyle())
+                                    .accessibilityLabel(emoji)
+                                }
+                            }
+                        }
+                    }
+                }
+                .frame(height: keyBlockHeight - barHeight - 4)
+
+                HStack(spacing: 0) {
+                    ForEach(EmojiCatalog.categories) { category in
+                        Button {
+                            withAnimation { proxy.scrollTo(category.id, anchor: .top) }
+                        } label: {
+                            Image(systemName: category.symbol)
+                                .font(.body)
+                                .foregroundStyle(highContrast ? Color.white : BananTheme.ink.opacity(0.6))
+                                .frame(maxWidth: .infinity)
+                                .frame(height: barHeight)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(KeyPressStyle())
+                        .accessibilityLabel(category.title)
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, 2)
+        .background(highContrast ? Color.black : Color(.systemBackground), in: RoundedRectangle(cornerRadius: 8))
+        .frame(height: keyBlockHeight)
+    }
+
+    // Right to left: delete, the extra letters (or the symbols/numbers switch), space, the emojis key, then the numbers key.
     // The side keys are a bit wider than a letter key and the space bar takes what is left.
     private var bottomRow: some View {
         GeometryReader { geometry in
@@ -69,27 +150,62 @@ struct SignKeyboardView: View {
                 actionKey("حذف", action: onDelete) {
                     Image(systemName: "delete.backward")
                 }
-                .frame(width: column * 1.15)
-                // The numbers keyboard has no extra letters, so the space bar takes their room.
-                if !showsNumbers {
+                .frame(width: column * 0.85)
+                // The letters page has the extra letters; the numbers and symbols pages swap between each other here.
+                switch page {
+                case .letters:
                     ForEach(SignAlphabet.extras, id: \.self) { letter in
                         signKey(letter)
-                            .frame(width: column)
+                            .frame(width: column * 0.85)
                     }
+                case .numbers:
+                    actionKey("الرموز", action: { page = .symbols }) {
+                        Text("#+=").font(.callout.weight(.semibold))
+                    }
+                    .frame(width: column * 0.85)
+                case .symbols:
+                    actionKey("الأرقام", action: { page = .numbers }) {
+                        Text("١٢٣").fontWeight(.semibold)
+                    }
+                    .frame(width: column * 0.85)
+                case .emoji:
+                    EmptyView()
                 }
                 spaceKey
-                actionKey("الكيبورد العادي", action: onSwitchToNormalKeyboard) {
-                    Image(systemName: "globe")
+                // On the emoji page this slot goes to the numbers, and the key after it goes back to the letters.
+                actionKey(page == .emoji ? "الأرقام" : "الإيموجي", action: { page = page == .emoji ? .numbers : .emoji }) {
+                    if page == .emoji {
+                        Text("١٢٣").fontWeight(.semibold)
+                    } else {
+                        Image(systemName: "face.smiling")
+                    }
                 }
-                .frame(width: column * 1.15)
-                actionKey(showsNumbers ? "الحروف" : "الأرقام", action: { showsNumbers.toggle() }) {
-                    Text(showsNumbers ? "أبج" : "١٢٣")
+                .frame(width: column * 0.85)
+                actionKey(page == .letters ? "الأرقام" : "الحروف", action: { page = page == .letters ? .numbers : .letters }) {
+                    Text(page == .letters ? "١٢٣" : "أبج")
                         .fontWeight(.semibold)
                 }
-                .frame(width: column * 1.15)
+                .frame(width: column * 0.85)
             }
         }
         .frame(height: keyHeight)
+    }
+
+    /// Like the system keyboard, the globe sits on its own row at the bottom left.
+    private var switchRow: some View {
+        HStack {
+            Spacer()
+            Button(action: onSwitchToNormalKeyboard) {
+                Image(systemName: "globe")
+                    .font(.title3)
+                    .foregroundStyle(highContrast ? Color.white : BananTheme.ink)
+                    .frame(width: 56, height: 36)
+                    .background(highContrast ? Color.black : Color.clear, in: RoundedRectangle(cornerRadius: 8))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(KeyPressStyle())
+            .accessibilityLabel("الكيبورد العادي")
+        }
     }
 
     private func signKey(_ token: String) -> some View {
@@ -117,6 +233,20 @@ struct SignKeyboardView: View {
         }
         .buttonStyle(KeyPressStyle())
         .accessibilityLabel(SignAlphabet.isLetter(token) ? "حرف \(token)" : "رقم \(token)")
+    }
+
+    private func symbolKey(_ symbol: String) -> some View {
+        Button {
+            onLetter(symbol)
+        } label: {
+            Text(symbol)
+                .font(.title3.weight(.medium))
+                .foregroundStyle(highContrast ? Color.white : BananTheme.ink)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(highContrast ? Color.black : Color(.systemBackground), in: RoundedRectangle(cornerRadius: 8))
+        }
+        .buttonStyle(KeyPressStyle())
+        .accessibilityLabel(symbol)
     }
 
     private var spaceKey: some View {
